@@ -1340,6 +1340,8 @@
       var btn = e.target.closest('[data-nav-scroll]');
       if (btn) { e.preventDefault(); step(Number(btn.getAttribute('data-nav-scroll')) || 1); }
     });
+    /* ilk ölçüm: flex düzeni oturana kadar birkaç kez dene */
+    [0, 60, 250, 800].forEach(function (ms) { setTimeout(applyOffset, ms); });
     window.addEventListener('resize', function () { offset = 0; applyOffset(); });
     /* yatay tekerlek / shift+tekerlek ile de kaydırılabilsin */
     box.addEventListener('wheel', function (e) {
@@ -1402,6 +1404,24 @@
     });
   }
 
+  /**
+   * Panel gövdeye taşındığı (position:fixed) için konumu burada hizalanır:
+   * sekmenin hemen altı, ekran dışına taşmayacak şekilde.
+   */
+  function placeNavPanel(item) {
+    var menu = qs('.nav-menu', item);
+    if (!menu || typeof item.getBoundingClientRect !== 'function') return;
+    var r = item.getBoundingClientRect();
+    if (!r) return;
+    var vw = window.innerWidth || 1280;
+    var w = menu.offsetWidth || 288;
+    var left = r.left;
+    if (left + w > vw - 12) left = Math.max(12, vw - w - 12);
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    menu.style.right = 'auto';
+  }
+
   /** Panel içeriğini (yeniden) üret: her açılışta taze içerik */
   function fillNavPanel(item) {
     var menu = qs('.nav-menu', item);
@@ -1431,6 +1451,7 @@
     }
     item.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) placeNavPanel(item);
   }
 
   function bindNavMenus(header) {

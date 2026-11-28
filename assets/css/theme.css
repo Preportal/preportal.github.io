@@ -2299,3 +2299,58 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   min-width: max-content;
   overflow: visible !important;
 }
+
+/* ==========================================================================
+   35. ŞERİT: KIRPMA + OKLAR (son söz — ölçülmüş düzeltme)
+   --------------------------------------------------------------------------
+   Ölçüm (1280 px): scroller 883 px, viewport 682 px → 201 px taşma.
+   Ekran görüntüsünde sekmeler sağdaki arama/dil düğmelerinin üstüne biniyor,
+   araya '<' oku sıkışıyordu. Nedenleri:
+     1) .nav-arrow kuralı yalnızca .nav.can-left/.can-right ile eşleşiyordu;
+        sınıflar geç eklendiğinde ok hiç yer kaplamıyor, sonra araya giriyordu.
+        → Oklar artık HER ZAMAN yer kaplar; yalnızca görünürlüğü değişir.
+     2) .nav-viewport içindeki şerit min-width:max-content olduğu için
+        viewport'u şişiriyordu. → Şerit artık kırpılan kutunun İÇİNDE akar.
+   ========================================================================== */
+.nav-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;          /* hem yatay hem dikey kırpar: taşma imkânsız */
+  display: flex;
+  align-items: center;
+}
+.nav-viewport > .nav-scroller {
+  flex: 0 0 auto;
+  min-width: 0;
+  width: max-content;
+  overflow: visible !important;
+}
+
+/* oklar: her zaman yer kaplar, sadece görünürlük değişir */
+.nav-arrow {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .16s var(--ease), color .16s var(--ease), background .16s var(--ease);
+}
+.nav.can-left > .nav-arrow--prev,
+.nav.can-right > .nav-arrow--next {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Panel: viewport kırptığı için paneli gövdeye taşı (position:fixed).
+   Konumu JS açılışta sekmenin altına hizalar. */
+.nav-item--menu > .nav-menu {
+  position: fixed;
+  top: auto;
+  left: auto;
+  right: auto;
+  z-index: 200;
+}
