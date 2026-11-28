@@ -2125,3 +2125,118 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   box-shadow: var(--shadow);
   z-index: 90;
 }
+
+/* ==========================================================================
+   32. AÇILIR PANEL — TEK KAYNAK (son söz)
+   --------------------------------------------------------------------------
+   Yukarıdaki eski kuralların hepsini bilerek eziyoruz: panel görünürlüğü,
+   konumu, arka planı ve içerik düzeni burada tek yerde tanımlı.
+   Kural: .nav-item--menu.is-open > .nav-menu  →  görünür ve DOLU.
+   ========================================================================== */
+.nav-item--menu { position: relative; }
+
+.nav-item--menu > .nav-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: auto;
+  z-index: 120;
+  width: max-content;
+  min-width: 288px;
+  max-width: min(380px, calc(100vw - 24px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg-2);
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+.nav-item--menu.is-open > .nav-menu { display: block; }
+
+/* sağdaki iki sekmede panel sağa hizalanır (ekran dışına taşmasın) */
+.nav-item--menu:nth-last-child(-n+2) > .nav-menu { left: auto; right: 0; }
+
+/* --- panel içeriği: başlık + satırlar --- */
+.nav-menu > .nav-menu__group { display: block; padding: 0; margin: 0; }
+.nav-menu > .nav-menu__group + .nav-menu__group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.nav-menu .nav-menu__head {
+  display: block;
+  padding: 8px 10px 6px;
+  margin: 0;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.nav-menu .nav-list { display: flex; flex-direction: column; gap: 2px; }
+.nav-menu .nav-list > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--text-2);
+  font-size: .88rem;
+  font-weight: 550;
+  line-height: 1.2;
+  text-decoration: none;
+  background: transparent;
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.nav-menu .nav-list > a:hover,
+.nav-menu .nav-list > a:focus-visible {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.nav-menu .nav-list > a .icon { flex: none; color: var(--accent-2); opacity: .9; }
+.nav-menu .nav-list > a span:not(.nav-count) {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nav-menu .nav-list > a .nav-count {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: .68rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+/* kategori ağacı satırları */
+.nav-menu .nav-cat { display: block; }
+.nav-menu .nav-cat__title {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 9px 10px; border-radius: 9px;
+  color: var(--text); font-size: .9rem; font-weight: 650;
+}
+.nav-menu .nav-cat__title:hover { background: var(--surface-3); color: var(--accent-2); }
+.nav-menu .nav-cat__title small { margin-left: auto; font-family: var(--mono); font-size: .68rem; color: var(--text-3); }
+.nav-menu .nav-cat__kids { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; }
+.nav-menu .nav-cat__kids a {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 34px; padding: 7px 10px; border-radius: 8px;
+  color: var(--text-2); font-size: .84rem;
+}
+.nav-menu .nav-cat__kids a:hover { background: var(--surface-3); color: var(--text); }
+.nav-menu .nav-cat__kids small { margin-left: auto; font-family: var(--mono); font-size: .68rem; color: var(--text-3); }
+
+/* panel açılırken hafif giriş; reduced-motion'da kapalı */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-item--menu.is-open > .nav-menu { animation: panelIn .14s var(--ease); }
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}

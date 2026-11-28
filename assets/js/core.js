@@ -1380,6 +1380,16 @@
       if (b) b.setAttribute('aria-expanded', 'false');
     });
   }
+
+  /** Panel içeriğini (yeniden) üret: her açılışta taze içerik */
+  function fillNavPanel(item) {
+    var menu = qs('.nav-menu', item);
+    if (!menu) return 0;
+    var kind = item.getAttribute('data-nav-kind') || '';
+    var groups = navMenuGroups(kind);
+    menu.innerHTML = groups.length ? navMenuHTML(groups) : '';
+    return menu.innerHTML.length;
+  }
   /**
    * Üçgen düğmesi: paneli açar/kapatır.
    * Dinleyici BELGE düzeyinde (yakalama) durur: menü şeridi yeniden çizilse
@@ -1392,12 +1402,11 @@
     var open = !item.classList.contains('is-open');
     closeNavMenus(item);
     if (open) {
-      var menu = qs('.nav-menu', item);
-      if (menu) {
-        var kind = item.getAttribute('data-nav-kind') || '';
-        var groups = navMenuGroups(kind);
-        menu.innerHTML = groups.length ? navMenuHTML(groups) : '';
-      }
+      var len = fillNavPanel(item);
+      /* kategoriler henüz yüklenmediyse kısa bir süre sonra tekrar dene */
+      if (!len) setTimeout(function () {
+        if (item.classList.contains('is-open')) fillNavPanel(item);
+      }, 400);
     }
     item.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1488,6 +1497,11 @@
         document.body.classList.remove('no-scroll');
       });
       bindNavMenus(header);
+      /* iskelet çizildikten sonra panelleri bir kez tazele: kategoriler
+         asenkron geldiği için ilk HTML boş olabilir */
+      setTimeout(function () {
+        qsa('[data-nav-menu]', header).forEach(fillNavPanel);
+      }, 0);
     }
 
     var footer = qs('[data-footer]');
