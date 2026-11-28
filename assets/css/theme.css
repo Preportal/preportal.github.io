@@ -1703,3 +1703,91 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   .nav-list a { padding: 9px 8px; }
   .nav-menu__head { padding: 8px 8px 4px; }
 }
+
+/* ---------- 27. responsive üst çubuk ----------
+   Kural: üst çubuk ASLA yatay taşmaz. Daraldıkça sekmeler önce ikonsuz,
+   sonra daha kompakt olur; 900px altında tamamen üç çizgi menüsüne girer.
+   Blog ve Görsel üst çubukta değildir: kategori panellerinde ve menüdedir. */
+.header-inner { gap: 14px; min-width: 0; }
+.brand { min-width: 0; }
+.brand-text { min-width: 0; }
+.brand-text strong, .brand-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav { min-width: 0; flex: 1 1 auto; overflow: visible; }
+
+/* açılır paneli olan öğe tek düğme */
+.nav-link--menu {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+}
+.nav-link--menu .icon:last-child { opacity: .6; transition: transform .18s var(--ease); }
+.nav-item--menu.is-open .nav-link--menu .icon:last-child { transform: rotate(180deg); }
+.nav-item--menu.is-open .nav-link--menu { color: var(--text); background: var(--surface-3); }
+
+/* mobil menü gövdesi: yalnızca 900px altında görünür */
+.drawer-body { display: none; }
+@media (max-width: 900px) {
+  .drawer-body { display: flex; flex-direction: column; gap: 2px; }
+  .nav > a.nav-link, .nav > .nav-item { display: none; }
+  .nav { max-height: calc(100dvh - var(--header-h) - 8px); overflow-y: auto; }
+  .drawer-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-radius: 10px;
+    color: var(--text-2); font-size: .92rem; font-weight: 550;
+    text-decoration: none;
+  }
+  .drawer-link:hover, .drawer-link.is-active { background: var(--surface-3); color: var(--text); }
+  .drawer-link .icon { color: var(--accent-2); flex: none; }
+  .drawer-link .icon:last-child { margin-left: auto; opacity: .55; transition: transform .18s var(--ease); }
+  .drawer-group[open] > .drawer-link .icon:last-child { transform: rotate(180deg); }
+  .drawer-group > summary { list-style: none; cursor: pointer; }
+  .drawer-group > summary::-webkit-details-marker { display: none; }
+  .drawer-sub { padding: 2px 0 6px 12px; margin-left: 10px; border-left: 1px solid var(--line); }
+  .drawer-sub .nav-menu { position: static; display: block; width: auto; min-width: 0; max-width: none;
+    max-height: none; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
+  .drawer-link--home { font-weight: 650; color: var(--text); }
+  /* mobil menü açıkken içerik kaymasın */
+  .site-header.nav-open { position: relative; }
+}
+
+/* orta genişlikler: sekme yazıları sığsın */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .header-inner { gap: 10px; }
+  .nav-link { padding: 8px 9px; font-size: .86rem; gap: 6px; }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .nav-link .icon:first-child { display: none; }
+  .nav-link { padding: 8px 8px; font-size: .84rem; }
+  .brand-text small { display: none; }
+}
+@media (max-width: 980px) and (min-width: 901px) {
+  .nav-link { padding: 7px 6px; font-size: .8rem; }
+  .header-actions .header-write span { display: none; }
+  .header-actions .header-write { padding: 9px 11px; }
+}
+
+/* çok dar ekranlar: üst çubukta yalnızca logo + arama + dil + üç çizgi */
+@media (max-width: 520px) {
+  .header-inner { width: calc(100% - 24px); gap: 8px; }
+  .header-actions { gap: 2px; }
+  .header-actions .icon-btn { width: 32px; height: 32px; }
+  .header-write { display: none; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+  .brand-mark img { width: 26px; height: 26px; }
+  .brand-text strong { font-size: .96rem; }
+}
+@media (max-width: 380px) {
+  .lang-btn__code { display: none; }
+  .brand-text { display: none; }
+}
+
+/* 901–1240 px: üst çubuk sığsın (ölçüm: 1024 px'te ~1040 px'e çıkıyordu) */
+@media (max-width: 1240px) and (min-width: 901px) {
+  .brand-text small { display: none; }
+  .header-actions .header-write span { display: none; }
+  .header-actions .header-write { padding: 9px 11px; }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .brand-text { display: none; }
+  .nav-link { padding: 8px 7px; font-size: .82rem; }
+}

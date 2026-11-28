@@ -1046,8 +1046,10 @@
   var NAV_ITEMS = [
     { href: 'index.html', key: 'nav.home', icon: 'home', menu: 'home' },
     { href: 'category.html', key: 'nav.categories', icon: 'grid', menu: 'categories' },
-    { href: 'blog.html', key: 'nav.blog', icon: 'pen', menu: 'blog' },
-    { href: 'upload.html', key: 'nav.media', icon: 'upload', menu: 'media' }
+    /* Blog ve Görsel artık üst çubukta sekme değil: kategorilerin açılır
+       panellerinden ve mobil menüden erişilir (çubuk taşmasın). */
+    { href: 'blog.html', key: 'nav.blog', icon: 'pen', menu: 'blog', drawerOnly: true },
+    { href: 'upload.html', key: 'nav.media', icon: 'upload', menu: 'media', drawerOnly: true }
   ];
 
   /** Kategori dosyalarından gelen katalog sekmeleri (apps, games, …) */
@@ -1069,7 +1071,7 @@
 
   /** Menüde gösterilecek tam liste (sabit sayfalar + kategori sekmeleri) */
   function navItems() {
-    var out = NAV_ITEMS.slice();
+    var out = NAV_ITEMS.filter(function (it) { return !it.drawerOnly; });
     var cats = catalogNavItems();
     if (!cats.length) return out;
     /* kategori sekmeleri "Kategoriler" ile "Blog" arasına girer */
@@ -1212,19 +1214,58 @@
     return it.href;
   }
 
+  /**
+   * Üst menüde tek öğe.
+   * Açılır paneli olan öğe TEK bir düğmedir: tıklayınca panel açılır, panelin
+   * ilk bağlantısı o bölümün ana sayfasıdır. Böylece ok ile bağlantının
+   * yan yana durmasından doğan yanlış tıklama ve taşma sorunu kalmaz.
+   */
   function navItemHTML(it, active) {
     var label = navLabel(it);
-    var link = '<a class="nav-link' + (active ? ' is-active' : '') + '" href="' + esc(navHref(it)) + '">' +
-      icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>';
-    /* kategori sekmesi: menüsü o kategorinin alt dallarını gösterir */
     var menuKind = it.menu === 'catalog' ? 'catalog:' + (it.slug || '') : it.menu;
     var groups = navMenuGroups(menuKind);
-    if (!groups.length) return link;
-    var caretLabel = label + ' · ' + T('actions.menu');
-    return '<div class="nav-item nav-item--menu" data-nav-menu>' + link +
-      '<button class="nav-caret" type="button" data-nav-caret aria-expanded="false" aria-haspopup="true" aria-label="' +
-      esc(caretLabel) + '" title="' + esc(caretLabel) + '">' + icon('chevron', 15) + '</button>' +
+    if (!groups.length) {
+      return '<a class="nav-link' + (active ? ' is-active' : '') + '" href="' + esc(navHref(it)) + '">' +
+        icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>';
+    }
+    var openLabel = label + ' · ' + T('actions.menu');
+    return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu>' +
+      '<button class="nav-link nav-link--menu" type="button" data-nav-caret aria-expanded="false" ' +
+      'aria-haspopup="true" aria-label="' + esc(openLabel) + '">' +
+      icon(it.icon, 17) + '<span>' + esc(label) + '</span>' + icon('chevron', 14) +
+      '</button>' +
       '<div class="nav-menu">' + navMenuHTML(groups) + '</div></div>';
+  }
+
+  /**
+   * Mobil menü (üç çizgi): üst çubukta görünmeyen bölümler burada listelenir.
+   * Açılır panelli öğeler <details> olarak açılır; alt sayfalar içine girer.
+   */
+  function drawerHTML() {
+    var bodyPage = document.body.getAttribute('data-page') || '';
+    var currentCat = param('cat') || '';
+    var out = [];
+    NAV_ITEMS.forEach(function (it) {
+      var label = navLabel(it);
+      var href = navHref(it);
+      var active = it.menu === 'catalog'
+        ? (bodyPage === 'catalog' && currentCat === it.slug)
+        : bodyPage === href.replace('.html', '').split('?')[0];
+      var groups = navMenuGroups(it.menu);
+      if (!groups.length) {
+        out.push('<a class="drawer-link' + (active ? ' is-active' : '') + '" href="' + esc(href) + '">' +
+          icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>');
+        return;
+      }
+      out.push('<details class="drawer-group"' + (active ? ' open' : '') + '>' +
+        '<summary class="drawer-link">' + icon(it.icon, 17) + '<span>' + esc(label) + '</span>' +
+        icon('chevron', 15) + '</summary>' +
+        '<div class="drawer-sub">' +
+        '<a class="drawer-link drawer-link--home" href="' + esc(href) + '">' + icon('arrowRight', 15) +
+        '<span>' + esc(label) + '</span></a>' +
+        navMenuHTML(groups) + '</div></details>');
+    });
+    return '<div class="drawer-body">' + out.join('') + '</div>';
   }
 
   function navHTML() {
@@ -1301,7 +1342,8 @@
         '<span class="brand-mark"><img src="' + esc(CFG.logo || 'assets/img/logo.png') + '" alt="" width="34" height="34"></span>',
         '<span class="brand-text"><strong>' + esc(CFG.siteName) + '</strong><small data-i18n="brand.tagline"></small></span>',
         '</a>',
-        '<nav class="nav" id="primaryNav" aria-label="' + esc(T('actions.menu')) + '">' + navHTML() + '</nav>',
+        '<nav class="nav" id="primaryNav" aria-label="' + esc(T('actions.menu')) + '">' + navHTML() +
+        drawerHTML() + '</nav>',
         '<div class="header-actions">',
         '<button class="icon-btn search-btn" type="button" data-open-search aria-label="' + esc(T('actions.search')) + '" title="' + esc(T('actions.search')) + '">' + icon('search', 19) + '</button>',
         '<div class="lang" data-lang-wrap>',
@@ -1320,6 +1362,17 @@
       if (toggle) toggle.addEventListener('click', function () {
         var open = header.classList.toggle('nav-open');
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var nav = qs('#primaryNav', header);
+        if (nav) nav.setAttribute('aria-hidden', open ? 'false' : 'true');
+        document.body.classList.toggle('no-scroll', open);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !header.classList.contains('nav-open')) return;
+        header.classList.remove('nav-open');
+        if (toggle) toggle.setAttribute('aria-expanded', 'false');
+        var nav = qs('#primaryNav', header);
+        if (nav) nav.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('no-scroll');
       });
       bindNavMenus(header);
     }
