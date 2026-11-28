@@ -2457,21 +2457,45 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 }
 
 /* ==========================================================================
-   38. ŞERİT: SEKMELER SAĞ EYLEMLERE BİNMESİN (ölçülmüş düzeltme)
+   38. ŞERİT — SON MİMARİ (kırpma + panel + oklar)
    --------------------------------------------------------------------------
-   Ekran görüntüsü: "Scripts" yarısı büyütecin altında, "<" oku "S" harfinin
-   üstünde. Nedenler:
-     a) .nav flex:1 1 auto ile küçülüyor ama İÇERİĞİ kırpılmıyor → şerit
-        kutudan taşıp sağdaki eylemlerin üstüne çiziliyor.
-     b) .nav-arrow yalnızca görünürken yer kaplıyordu; sınıf geç eklenince
-        ok sonradan araya giriyor, sekmeleri sağa itiyordu.
-   Çözüm: .nav kendi kırpar; oklar SABİT 28px yer kaplar, sadece görünürlüğü
-   değişir. Panel .nav'ın içinde AŞAĞI açıldığı için kırpmadan etkilenmez.
+   Tek kırpan kutu .nav-viewport'tur ve YALNIZCA YATAYDA kırpar:
+     • overflow-x: clip  → sekmeler sağdaki arama/dil düğmelerine taşamaz,
+       sağ okun veya eylemlerin üstüne çizilemez.
+     • overflow-y: visible → açılır panel aşağı taşmaya devam eder; bu yüzden
+       .nav kırpmaz (eski overflow:hidden paneli tamamen gizliyordu).
+   Oklar her zaman 28px yer kaplar; sadece görünürlükleri değişir. Böylece
+   sınıf geç eklendiğinde sekmeler yer değiştirmez.
    ========================================================================== */
-.nav {
-  overflow: hidden;   /* sekmeler .nav kutusunun dışına çizilemez */
-  min-width: 0;
+/* .nav kırpmaz (varsayılan overflow: visible). Mobil menü kendi
+   overflow-y:auto kuralını korur. */
+.nav-viewport {
+  overflow-x: clip;    /* sekmeleri tam burada kes */
+  overflow-y: visible; /* paneli kesme */
 }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-scroller { transition: transform .28s var(--ease); }
+}
+/* Kenar solmaları: kısmen görünen sekme metni kesik değil, "devamı var"
+   gibi görünsün. Panel açıkken kapanır; aksi hâlde panelin kenarını örter. */
+.nav-viewport::before,
+.nav-viewport::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s var(--ease);
+}
+.nav-viewport::before { left: 0; background: linear-gradient(90deg, var(--bg) 12%, transparent); }
+.nav-viewport::after { right: 0; background: linear-gradient(270deg, var(--bg) 12%, transparent); }
+.nav.can-left .nav-viewport::before,
+.nav.can-right .nav-viewport::after { opacity: 1; }
+.nav.menu-open .nav-viewport::before,
+.nav.menu-open .nav-viewport::after { opacity: 0; }
 .nav > .nav-arrow {
   flex: 0 0 28px;
   width: 28px;

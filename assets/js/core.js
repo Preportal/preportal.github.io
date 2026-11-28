@@ -1339,7 +1339,11 @@
 
     nav.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-nav-scroll]');
-      if (btn) { e.preventDefault(); step(Number(btn.getAttribute('data-nav-scroll')) || 1); }
+      if (btn) {
+        e.preventDefault();
+        closeNavMenus();
+        step(Number(btn.getAttribute('data-nav-scroll')) || 1);
+      }
     });
     /* ilk ölçüm: flex düzeni oturana kadar birkaç kez dene */
     [0, 60, 250, 800].forEach(function (ms) { setTimeout(applyOffset, ms); });
@@ -1349,6 +1353,7 @@
       if (overflowBy() <= 2) return;
       if (Math.abs(e.deltaX) < Math.abs(e.deltaY) && !e.shiftKey) return;
       e.preventDefault();
+      closeNavMenus();
       offset += (e.deltaX || e.deltaY);
       applyOffset();
     }, { passive: false });
@@ -1396,6 +1401,12 @@
 
   /* Açılır kategori menüsü: masaüstünde hover, dokunmatikte üçgene tıklama */
   var navMenusBound = false;
+  function syncNavMenuState() {
+    var nav = qs('.nav');
+    if (!nav) return;
+    var open = !!qs('[data-nav-menu].is-open') || !!nav.querySelector('[data-nav-menu]:hover');
+    nav.classList.toggle('menu-open', open);
+  }
   function closeNavMenus(except) {
     qsa('[data-nav-menu]').forEach(function (item) {
       if (item === except) return;
@@ -1403,24 +1414,49 @@
       var b = qs('[data-nav-caret]', item);
       if (b) b.setAttribute('aria-expanded', 'false');
     });
+    syncNavMenuState();
   }
 
   /**
-   * Panel gövdeye taşındığı (position:fixed) için konumu burada hizalanır:
-   * sekmenin hemen altı, ekran dışına taşmayacak şekilde.
+   * Açılır panelin konumu: sekmenin hemen altında; şeridin görünür alanı
+   * dışına taşacaksa sağa/sola hizalanır. Panel DOM'da sekmenin içindedir,
+   * bu yüzden .nav-viewport'un yatay kırpmasına takılmaması gerekir.
    */
   function placeNavPanel(item) {
     var menu = qs('.nav-menu', item);
     if (!menu) return;
-    /* Konum CSS'te (sekmenin altında). Yalnızca ekran dışına taşarsa sağa hizala. */
+    /* Konum CSS'te (sekmenin altında). Yalnızca görünür şeridin dışına
+       taşarsa sağa/sola hizala. .nav-viewport yatayda kırptığı için panel
+       pencerenin değil, ŞERİDİN sınırları içinde kalmalı. */
     menu.style.left = '';
     menu.style.right = '';
     menu.style.top = '';
     var r = item.getBoundingClientRect ? item.getBoundingClientRect() : null;
     if (!r) return;
+    var vp = item.closest ? item.closest('.nav-viewport') : null;
+    var bounds = vp ? vp.getBoundingClientRect() : null;
     var vw = window.innerWidth || 1280;
+    var min = bounds ? bounds.left : 0;
+    var max = bounds ? bounds.right : vw;
     var w = menu.offsetWidth || 300;
-    if (r.left + w > vw - 12) { menu.style.left = 'auto'; menu.style.right = '0'; }
+
+    if (r.left + w > max) {
+      /* Sağ kenara sığmıyor: panelin sağ kenarını ŞERİDİN sağ kenarına
+         hizala. Sekme şeritten taşmışsa (r.right > max) paneli ayrıca
+         içeri çekmek gerekir; pozitif right değeri paneli sola kaydırır. */
+      var shift = Math.max(0, Math.round(r.right - max));
+      menu.style.left = 'auto';
+      menu.style.right = shift + 'px';
+      if (r.right - shift - w < min) {
+        /* panel şeritten genişse görünür alanın soluna sabitle */
+        menu.style.left = Math.round(min - r.left) + 'px';
+        menu.style.right = 'auto';
+      }
+    } else if (r.left < min) {
+      /* sekme soldan taşmışsa paneli görünür alanın içine çek */
+      menu.style.left = Math.round(min - r.left) + 'px';
+      menu.style.right = 'auto';
+    }
   }
 
   /** Panel içeriğini (yeniden) üret: her açılışta taze içerik */
@@ -1452,6 +1488,7 @@
     }
     item.classList.toggle('is-open', open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    syncNavMenuState();
     if (open) placeNavPanel(item);
   }
 
@@ -1472,6 +1509,33 @@
       /* panel içine tıklama: açık kalsın; panel dışı: kapat */
       if (!t || !t.closest || !t.closest('[data-nav-menu]')) closeNavMenus();
     }, true);
+    /* Fareyle üzerine gelince CSS paneli açar; konumu burada hizala.
+       Panel .nav-viewport içinde olduğu için şeridin dışına taşmamalı. */
+    document.addEventListener('pointerover', function (e) {
+      var t = e.target;
+      if (!t || typeof t.closest !== 'function') return;
+      var item = t.closest('[data-nav-menu]');
+      if (!item) return;
+      if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+      var menu = qs('.nav-menu', item);
+      if (!menu) return;
+      var nav = item.closest('.nav');
+      if (nav) nav.classList.add('menu-open');
+      if (!menu.firstElementChild) fillNavPanel(item);
+      placeNavPanel(item);
+    });
+    /* Hover paneli kapanınca kenar solmalarını geri getir. */
+    document.addEventListener('pointerout', function (e) {
+      var t = e.target;
+      if (!t || typeof t.closest !== 'function') return;
+      var item = t.closest('[data-nav-menu]');
+      if (!item) return;
+      if (e.relatedTarget && item.contains(e.relatedTarget)) return;
+      setTimeout(syncNavMenuState, 0);
+    });
+    window.addEventListener('resize', function () {
+      qsa('[data-nav-menu].is-open').forEach(placeNavPanel);
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeNavMenus();
     });
