@@ -1203,7 +1203,7 @@
       items: [
         { href: 'index.html', label: T('nav.home'), icon: 'home' },
         { href: 'blog.html', label: T('footer.allPosts'), icon: 'book' },
-        { href: 'category.html', label: T('nav.categories'), icon: 'grid' }
+        { href: 'catalog.html?cat=all', label: T('nav.categories'), icon: 'grid' }
       ]
     }, {
       title: T('footer.editor'),
@@ -1245,13 +1245,14 @@
       return '<a class="nav-link' + (active ? ' is-active' : '') + '" href="' + esc(navHref(it)) + '">' +
         icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>';
     }
+    /* İKİ AYRI HEDEF: bağlantı kendi sayfasını açar, üçgen yalnızca paneli açar */
     var openLabel = label + ' · ' + T('actions.menu');
     return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu' +
       ' data-nav-kind="' + esc(menuKind) + '">' +
-      '<button class="nav-link nav-link--menu" type="button" data-nav-caret aria-expanded="false" ' +
-      'aria-haspopup="true" aria-label="' + esc(openLabel) + '">' +
-      icon(it.icon, 17) + '<span>' + esc(label) + '</span>' + icon('chevron-down', 14) +
-      '</button>' +
+      '<a class="nav-link nav-link--link" href="' + esc(navHref(it)) + '">' +
+      icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>' +
+      '<button class="nav-caret" type="button" data-nav-caret aria-expanded="false" aria-haspopup="true" ' +
+      'aria-label="' + esc(openLabel) + '" title="' + esc(openLabel) + '">' + icon('chevron-down', 15) + '</button>' +
       '<div class="nav-menu">' + navMenuHTML(groups) + '</div></div>';
   }
 
@@ -1275,13 +1276,15 @@
           icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>');
         return;
       }
-      out.push('<details class="drawer-group"' + (active ? ' open' : '') + '>' +
-        '<summary class="drawer-link">' + icon(it.icon, 17) + '<span>' + esc(label) + '</span>' +
-        icon('chevron-down', 15) + '</summary>' +
-        '<div class="drawer-sub">' +
-        '<a class="drawer-link drawer-link--home" href="' + esc(href) + '">' + icon('arrow-right', 15) +
+      /* satır = kendi sayfasına giden bağlantı; ayrı üçgen = alt listeyi açar */
+      out.push('<div class="drawer-group' + (active ? ' is-active' : '') + '">' +
+        '<div class="drawer-row">' +
+        '<a class="drawer-link" href="' + esc(href) + '">' + icon(it.icon, 17) +
         '<span>' + esc(label) + '</span></a>' +
-        navMenuHTML(groups) + '</div></details>');
+        '<button class="drawer-toggle" type="button" data-drawer-toggle aria-expanded="false" ' +
+        'aria-label="' + esc(label + ' · ' + T('actions.menu')) + '">' + icon('chevron-down', 16) + '</button>' +
+        '</div>' +
+        '<div class="drawer-sub" hidden>' + navMenuHTML(groups) + '</div></div>');
     });
     return '<div class="drawer-body">' + out.join('') + '</div>';
   }
@@ -1329,6 +1332,26 @@
     /* sekmeler sonradan da eklenebilir (kategoriler async geliyor) */
     if (window.ResizeObserver) new ResizeObserver(sync).observe(box);
     setTimeout(sync, 300);
+  }
+
+  /**
+   * Mobil menü: satıra basınca o bölümün sayfası açılır, üçgene basınca
+   * yalnızca alt liste açılır. İkisi birbirine karışmaz.
+   */
+  function mountDrawer(header) {
+    var nav = qs('#primaryNav', header);
+    if (!nav) return;
+    nav.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-drawer-toggle]');
+      if (!btn) return;
+      e.preventDefault();
+      var group = btn.closest('.drawer-group');
+      var sub = qs('.drawer-sub', group);
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      group.classList.toggle('is-open', open);
+      if (sub) sub.hidden = !open;
+    });
   }
 
   function navHTML() {
@@ -1443,6 +1466,7 @@
         document.body.classList.toggle('no-scroll', open);
       });
       mountNavScroller(header);
+      mountDrawer(header);
 
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || !header.classList.contains('nav-open')) return;

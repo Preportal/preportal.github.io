@@ -1939,3 +1939,97 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   30. üst çubuk: sekmeye basınca SAYFA açılır, üçgene basınca PANEL açılır
+   --------------------------------------------------------------------------
+   • .nav-link--link  : kategori/sayfa bağlantısı (gerçek <a>)
+   • .nav-caret       : yalnızca açılır paneli yöneten ayrı düğme
+   • Panel açıkken ve hover'da üçgen döner; sekmenin kendisi hep link gibi
+     davranır, hiçbir tıklamayı yutmaz.
+   ========================================================================== */
+.nav-item--menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  transition: background .16s var(--ease), box-shadow .16s var(--ease);
+}
+.nav-item--menu > .nav-link--link {
+  border-radius: 10px 0 0 10px;
+  padding-right: 6px;
+  gap: 8px;
+}
+.nav-caret {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 10px 10px 0;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: color .16s var(--ease), background .16s var(--ease);
+}
+.nav-caret .icon { transition: transform .2s var(--ease); }
+.nav-caret:hover { color: var(--text); }
+.nav-caret:focus-visible { outline: 2px solid var(--accent-line); outline-offset: -2px; }
+
+/* hover / açık durum: sekmenin iki parçası tek kapsül gibi görünür */
+.nav-item--menu:hover,
+.nav-item--menu.is-open {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.nav-item--menu.is-open { box-shadow: inset 0 0 0 1px var(--accent-line); }
+.nav-item--menu:hover > .nav-link--link,
+.nav-item--menu.is-open > .nav-link--link { background: transparent; box-shadow: none; }
+.nav-item--menu:hover .nav-caret,
+.nav-item--menu.is-open .nav-caret { color: var(--text); }
+.nav-item--menu.is-open .nav-caret .icon,
+.nav-item--menu.is-open .nav-caret:hover .icon { transform: rotate(180deg); }
+
+/* aktif bölüm: ikon vurgulu, okunabilir */
+.nav-item--menu.is-active > .nav-link--link { color: var(--text); }
+.nav-item--menu.is-active > .nav-link--link .icon:first-child { color: var(--accent-2); opacity: 1; }
+
+/* panel: düğmenin hemen altında, tam genişlikte hizalı */
+.nav-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  min-width: 268px;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg-2);
+  box-shadow: var(--shadow);
+  z-index: 90;
+}
+
+/* mobil menüde satır + üçgen */
+.drawer-row { display: flex; align-items: center; gap: 4px; }
+.drawer-row .drawer-link { flex: 1 1 auto; min-width: 0; }
+.drawer-toggle {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  border: 0; border-radius: 10px;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+}
+.drawer-toggle:hover { background: var(--surface-3); color: var(--text); }
+.drawer-toggle .icon { transition: transform .2s var(--ease); }
+.drawer-group.is-open .drawer-toggle .icon { transform: rotate(180deg); }
+.drawer-group.is-open > .drawer-row .drawer-link { color: var(--text); }
+.drawer-sub[hidden] { display: none; }
