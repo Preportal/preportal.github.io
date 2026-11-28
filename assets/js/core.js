@@ -1191,20 +1191,30 @@
       }];
     }
 
-    /* ana sayfa */
+    /* ana sayfa: ilk satır o bölümün kendi sayfasıdır */
     return [{
       items: [
-        { href: 'index.html', label: T('home.catalogTitle'), icon: 'home' },
+        { href: 'index.html', label: T('nav.home'), icon: 'home' },
         { href: 'blog.html', label: T('footer.allPosts'), icon: 'book' },
-        { href: 'category.html', label: T('nav.categories'), icon: 'grid' },
+        { href: 'category.html', label: T('nav.categories'), icon: 'grid' }
+      ]
+    }, {
+      title: T('footer.editor'),
+      items: [
+        { href: 'create.html', label: T('footer.newPost'), icon: 'pencil' },
         { href: 'about.html', label: T('footer.about'), icon: 'globe' },
-        { href: 'privacy.html', label: T('footer.privacy'), icon: 'book' }
+        { href: 'privacy.html', label: T('footer.privacy'), icon: 'shield' }
       ]
     }];
   }
 
   /** Menü etiketi: sabit sayfalar i18n anahtarından, kategoriler dosyadan */
   function navLabel(it) {
+    if (it.key === 'nav.home') {
+      /* çubukta tek kelime: Rusça "Главная", Türkçe "Ana Sayfa" yerine "Anasayfa"
+         gibi uzun biçimler taşma yapıyordu */
+      return T('nav.home');
+    }
     return it.key ? T(it.key) : (it.label || '');
   }
 
