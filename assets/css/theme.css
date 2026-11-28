@@ -2457,27 +2457,23 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 }
 
 /* ==========================================================================
-   37. ŞERİT TAŞMASI — sekmeler sağdaki eylemlerin üstüne binmesin
+   37. ŞERİT TAŞMASI — sekmeler sağdaki eylemlere binmesin (son söz)
    --------------------------------------------------------------------------
-   Ekran görüntüsü: "Scripts" sekmesi arama büyütecinin altında kalıyor,
-   "<" oku "S" harfinin üstüne biniyor. Sebep: .nav flex:1 1 auto ile
-   küçülüyor ama İÇERİĞİ (.nav-scroller) kırpılmıyor → içerik kutudan taşıp
-   sağdaki eylemlerin üstüne çiziliyor.
-   Çözüm: .nav kendi başına kırpar (overflow: hidden). Panel .nav'ın DIŞINA
-   taşımadığı için (şeridin içinde, aşağı doğru) kırpmadan etkilenmez.
-   Oklar: her zaman 28px yer kaplar, yalnızca görünürlüğü değişir.
+   Ekran görüntüsü: "Scripts" yarısı büyütecin altında, "<" oku "S" harfinin
+   üstünde. Neden: .nav flex:1 1 auto ile küçülüyor ama içeriği kırpılmıyor;
+   şerit kutudan taşıp sağdaki eylemlerin üstüne çiziliyor.
+   Çözüm: .nav kendi kırpar; panel .nav'ın içinde aşağı açıldığı için etkilenmez.
+   Oklar: sabit 28px yer, yalnızca opacity/visibility değişir.
    ========================================================================== */
 .nav {
-  overflow: hidden;   /* sekmeler asla .nav kutusunun dışına çizilmez */
+  overflow: hidden;
   min-width: 0;
 }
-
-/* oklar: sabit yer, yalnızca opacity/visibility değişir (yer oynamaz) */
 .nav > .nav-arrow {
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  margin: 0;
+  margin: 0 4px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2488,6 +2484,3 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   visibility: visible;
   pointer-events: auto;
 }
-/* görünmeyen ok tıklamayı engellemez ama yerini korur */
-.nav > .nav-arrow--prev { margin-right: 4px; }
-.nav > .nav-arrow--next { margin-left: 4px; }

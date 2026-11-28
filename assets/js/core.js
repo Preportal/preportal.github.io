@@ -1331,7 +1331,8 @@
     function sync() { applyOffset(); }
     function step(dir) {
       /* görünür genişliğin ~%70'i kadar kaydır */
-      var by = Math.max(120, Math.round((box.clientWidth || 400) * 0.7));
+      /* bir sekme genişliği kadar kaydır: sekmeler yarım kesilmez */
+      var by = Math.max(140, Math.round((viewport && viewport.clientWidth || 400) * 0.8));
       offset += dir * by;
       applyOffset();
     }
