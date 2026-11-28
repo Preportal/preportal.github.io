@@ -1242,7 +1242,7 @@
     return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu>' +
       '<button class="nav-link nav-link--menu" type="button" data-nav-caret aria-expanded="false" ' +
       'aria-haspopup="true" aria-label="' + esc(openLabel) + '">' +
-      icon(it.icon, 17) + '<span>' + esc(label) + '</span>' + icon('chevron', 14) +
+      icon(it.icon, 17) + '<span>' + esc(label) + '</span>' + icon('chevron-down', 14) +
       '</button>' +
       '<div class="nav-menu">' + navMenuHTML(groups) + '</div></div>';
   }
@@ -1269,13 +1269,58 @@
       }
       out.push('<details class="drawer-group"' + (active ? ' open' : '') + '>' +
         '<summary class="drawer-link">' + icon(it.icon, 17) + '<span>' + esc(label) + '</span>' +
-        icon('chevron', 15) + '</summary>' +
+        icon('chevron-down', 15) + '</summary>' +
         '<div class="drawer-sub">' +
-        '<a class="drawer-link drawer-link--home" href="' + esc(href) + '">' + icon('arrowRight', 15) +
+        '<a class="drawer-link drawer-link--home" href="' + esc(href) + '">' + icon('arrow-right', 15) +
         '<span>' + esc(label) + '</span></a>' +
         navMenuHTML(groups) + '</div></details>');
     });
     return '<div class="drawer-body">' + out.join('') + '</div>';
+  }
+
+  /**
+   * Menü şeridi: sığmayan sekmeler şeridin içinde kayar.
+   * Uçlardaki < ve > düğmeleri yalnızca kaydırılacak yer varsa görünür.
+   */
+  function mountNavScroller(header) {
+    var nav = qs('.nav', header);
+    var box = qs('[data-nav-scroller]', header);
+    if (!nav || !box) return;
+
+    function sync() {
+      var max = box.scrollWidth - box.clientWidth;
+      nav.classList.toggle('can-left', box.scrollLeft > 2);
+      nav.classList.toggle('can-right', max > 2 && box.scrollLeft < max - 2);
+    }
+    function step(dir) {
+      /* görünür genişliğin ~%70'i kadar kaydır: sekme ortada kalmasın */
+      var by = Math.max(120, Math.round(box.clientWidth * 0.7));
+      box.scrollBy({ left: dir * by, behavior: 'smooth' });
+    }
+
+    nav.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-nav-scroll]');
+      if (btn) { e.preventDefault(); step(Number(btn.getAttribute('data-nav-scroll')) || 1); }
+    });
+    box.addEventListener('scroll', function () {
+      sync();
+      /* smooth kaydırma bittiğinde sınıfları son hâline getir */
+      clearTimeout(box._syncT);
+      box._syncT = setTimeout(sync, 120);
+    }, { passive: true });
+    window.addEventListener('resize', sync);
+    /* yatay tekerlek / shift+tekerlek ile de kaydırılabilsin */
+    box.addEventListener('wheel', function (e) {
+      if (box.scrollWidth <= box.clientWidth) return;
+      if (Math.abs(e.deltaX) < Math.abs(e.deltaY) && !e.shiftKey) return;
+      e.preventDefault();
+      box.scrollLeft += (e.deltaX || e.deltaY);
+    }, { passive: false });
+
+    sync();
+    /* sekmeler sonradan da eklenebilir (kategoriler async geliyor) */
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(box);
+    setTimeout(sync, 300);
   }
 
   function navHTML() {
@@ -1352,7 +1397,10 @@
         '<span class="brand-mark"><img src="' + esc(CFG.logo || 'assets/img/logo.png') + '" alt="" width="34" height="34"></span>',
         '<span class="brand-text"><strong>' + esc(CFG.siteName) + '</strong><small data-i18n="brand.tagline"></small></span>',
         '</a>',
-        '<nav class="nav" id="primaryNav" aria-label="' + esc(T('actions.menu')) + '">' + navHTML() +
+        '<nav class="nav" id="primaryNav" aria-label="' + esc(T('actions.menu')) + '">' +
+        '<button class="nav-arrow nav-arrow--prev" type="button" data-nav-scroll="-1" aria-label="' + esc(T('actions.prev')) + '">' + icon('chevron-left', 16) + '</button>' +
+        '<div class="nav-scroller" data-nav-scroller>' + navHTML() + '</div>' +
+        '<button class="nav-arrow nav-arrow--next" type="button" data-nav-scroll="1" aria-label="' + esc(T('actions.next')) + '">' + icon('chevron-right', 16) + '</button>' +
         drawerHTML() + '</nav>',
         '<div class="header-actions">',
         '<button class="icon-btn search-btn" type="button" data-open-search aria-label="' + esc(T('actions.search')) + '" title="' + esc(T('actions.search')) + '">' + icon('search', 19) + '</button>',
@@ -1376,6 +1424,8 @@
         if (nav) nav.setAttribute('aria-hidden', open ? 'false' : 'true');
         document.body.classList.toggle('no-scroll', open);
       });
+      mountNavScroller(header);
+
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || !header.classList.contains('nav-open')) return;
         header.classList.remove('nav-open');
