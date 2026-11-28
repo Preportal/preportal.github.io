@@ -444,6 +444,7 @@
     "catLangDefault": "default",
     "catNameRequired": "Category name is required",
     "catSlugTaken": "The slug \"{slug}\" is already used",
+    "catIndexHint": "Don't forget data/categories.js: run `node tools/build-index.js` so the new category appears in the menu.",
     "catCycle": "A category cannot be moved under one of its own subcategories",
     "catPreview": "Category tree",
     "catScript": "category/<slug>.js",

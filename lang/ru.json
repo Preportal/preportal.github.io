@@ -444,6 +444,7 @@
     "catLangDefault": "по умолчанию",
     "catNameRequired": "Название категории обязательно",
     "catSlugTaken": "Slug \"{slug}\" уже используется",
+    "catIndexHint": "Не забудьте data/categories.js: запустите `node tools/build-index.js`, чтобы категория появилась в меню.",
     "catCycle": "Категорию нельзя переместить внутрь её собственной подкатегории",
     "catPreview": "Дерево категорий",
     "catScript": "category/<slug>.js",

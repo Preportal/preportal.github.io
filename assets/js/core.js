@@ -70,9 +70,12 @@
     /* dile göre ad/açıklama: { en: '…', tr: '…' } (admin panelinden) */
     out.names = (c.names && typeof c.names === 'object' && !Array.isArray(c.names)) ? c.names : {};
     out.descriptions = (c.descriptions && typeof c.descriptions === 'object' && !Array.isArray(c.descriptions)) ? c.descriptions : {};
-    /* katalog başlığı (üst menüde ayrı sekme + catalog.html başlığı).
-       Kategori dosyasında varsa oradan gelir; yoksa sekme çıkmaz. */
-    out.catalog = (c.catalog && typeof c.catalog === 'object' && !Array.isArray(c.catalog)) ? c.catalog : null;
+    /* Katalog sayfası: HER kategori catalog.html?cat=<slug> adresinde çalışır.
+       catalog: {...} bloğu artık zorunlu değil — varsa başlık/açıklama metnini
+       kendisi belirler; yoksa kategori adı ve açıklaması kullanılır.
+       (Eskiden bu blok yoksa sekme çıkmıyordu: yeni eklenen kategori menüde
+       görünmüyordu.) */
+    out.catalog = (c.catalog && typeof c.catalog === 'object' && !Array.isArray(c.catalog)) ? c.catalog : {};
     /* kategorinin tek adresi: her kategori için ayrı HTML dosyası YOK */
     out.path = 'catalog.html?cat=' + encodeURIComponent(out.slug);
     return out;
@@ -1050,7 +1053,7 @@
   /** Kategori dosyalarından gelen katalog sekmeleri (apps, games, …) */
   function catalogNavItems() {
     return Object.keys(Store.categories).map(function (k) { return Store.categories[k]; })
-      .filter(function (c) { return c && c.catalog && (c.catalog.title || c.names); })
+      .filter(function (c) { return !!c; })
       .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.slug.localeCompare(b.slug); })
       .map(function (c) {
         return {

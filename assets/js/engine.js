@@ -480,7 +480,7 @@
   function probeDir(dir, kind) {
     /* probe a directory of registry files by guessing common slugs */
     var candidates = dir === CAT_DIR
-      ? ['apps', 'games', 'guides', 'news', 'reviews', 'software', 'android', 'ios', 'windows']
+      ? ['apps', 'games', 'guides', 'news', 'scripts', 'reviews', 'software', 'android', 'ios', 'windows']
       : ['preportal'];
 
     /* enrich with slugs seen in post/category data */

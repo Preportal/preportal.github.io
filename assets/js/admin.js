@@ -776,6 +776,8 @@
       if (!validate(c)) return;
       P.download(c.slug + '.js', P.publish.buildCategoryFile(c));
       P.toast(T('admin.downloaded', { file: catDir + '/' + c.slug + '.js' }), 'success');
+      /* yeni kategori menüde görünsün: data/categories.js de güncellenmeli */
+      setTimeout(function () { P.toast(T('admin.catIndexHint'), 'info'); }, 600);
     });
     P.qs('#catDownload').addEventListener('click', function () {
       var c = collectCat();
