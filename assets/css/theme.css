@@ -1790,7 +1790,7 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   transition: opacity .18s var(--ease), color .18s var(--ease), background .18s var(--ease);
   z-index: 3;
 }
-.nav-arrow:hover { background: var(--surface-3); color: var(--text); }
+.nav-arrow:hover { background: var(--surface-3); color: var(--text); border-color: var(--accent-line); }
 .nav-arrow:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
 .nav.can-left .nav-arrow--prev,
 .nav.can-right .nav-arrow--next { opacity: 1; visibility: visible; pointer-events: auto; }
@@ -1811,9 +1811,13 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 .nav-item--menu.is-open .nav-link--menu,
 .nav-item--menu:hover .nav-link--menu {
   color: var(--text);
-  background: var(--surface-3);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
+.nav-item--menu.is-open .nav-link--menu { box-shadow: inset 0 0 0 1px var(--accent-line); }
+/* aktif bölüm: hafif vurgu, panel açıkken daha belirgin */
+.nav-item--menu.is-active .nav-link--menu { color: var(--text); }
+.nav-item--menu.is-active .nav-link--menu .icon:first-child { color: var(--accent-2); opacity: 1; }
 /* panel ile düğme arasındaki görünmez köprü: hover kopmasın */
 .nav-item--menu.is-open::after,
 .nav-item--menu:hover::after {
