@@ -1756,8 +1756,9 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  /* ÖNEMLİ: overflow-x:auto + overflow-y:hidden paneli KIRPIYORDU.
+     Şerit artık kırpmaz; yatay kaydırma oklarla/tekerlekle yapılır. */
+  overflow: visible;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
@@ -2240,3 +2241,13 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   33. ŞERİT KIRPMASI — panel görünürlüğü (son söz)
+   --------------------------------------------------------------------------
+   .nav-scroller overflow-x:auto / overflow-y:hidden ikilisi, position:absolute
+   panelin üst çubuk dışına taşan kısmını KIRPIYORDU. Şerit artık kırpmaz.
+   ========================================================================== */
+.nav-scroller { overflow: visible !important; scrollbar-width: none; }
+.nav-scroller::-webkit-scrollbar { display: none; }
+.nav-item--menu > .nav-menu { z-index: 200; }

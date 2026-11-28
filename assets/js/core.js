@@ -1252,7 +1252,8 @@
       return '<a class="nav-link' + (active ? ' is-active' : '') + '" href="' + esc(navHref(it)) + '">' +
         icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>';
     }
-    /* İKİ AYRI HEDEF: bağlantı kendi sayfasını açar, üçgen yalnızca paneli açar */
+    /* İKİ AYRI HEDEF: bağlantı kendi sayfasını açar, üçgen yalnızca paneli açar.
+       Panel HTML'i BURADA, iskeletle birlikte yazılır: JavaScript'e bağlı kalmaz. */
     var openLabel = label + ' · ' + T('actions.menu');
     return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu' +
       ' data-nav-kind="' + esc(menuKind) + '">' +
