@@ -268,8 +268,18 @@
     var url = abs(POSTS_DIR.replace(/\/+$/, '') + '/');
     return listLocalDir(POSTS_DIR).then(function (list) {
       if (list === null) {
-        state.sources.push({ name: name, ok: false, count: 0, detail: 'directory listing disabled or unrecognized' });
-        return null;
+        /* Yerel sunucuda autoindex yok (uygulamanın kendi sunucusu böyle):
+           depo ağacından oku — aksi hâlde yerelde yazılar hiç bulunamıyordu. */
+        return githubTree().then(function (tree) {
+          var slugs = tree ? githubSlugs(tree, POSTS_DIR) : null;
+          state.sources.push({
+            name: name,
+            ok: !!slugs,
+            count: slugs ? slugs.length : 0,
+            detail: slugs ? 'directory listing unavailable — repo tree used' : 'directory listing disabled or unrecognized'
+          });
+          return slugs;
+        });
       }
       state.sources.push({ name: name, ok: true, count: list.length, detail: url });
       return list;
@@ -330,7 +340,9 @@
   function dirSlugs(dirName) {
     return listLocalDir(dirName).then(function (list) {
       if (list !== null) return list;
-      if (isLocalHost()) return null;
+      /* Yerelde autoindex olmasa bile depo ağacına düşülür: uygulama sunucusu
+         klasör listelemesi vermiyor, ama GitHub ağacı her yerde çalışıyor.
+         (Eskiden burada null dönülüyordu → yeni eklenen kategori keşfedilemiyordu.) */
       return githubTree().then(function (tree) {
         return tree ? githubSlugs(tree, dirName) : null;
       });
