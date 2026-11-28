@@ -210,8 +210,10 @@ window.PREPORTAL_POST.register({
   ağırlıklı puanlama; Türkçe/Rusça harfler sadeleştirilir (`İndir` = `indir`),
   kelime başlarıyla da eşleşir (`kurul` → `kurulum`).
 - Yayın stüdyosunda **Anahtar kelimeler (SEO)** alanı vardır; geri sayar, sınır koymaz.
-- Arama motorları için `node tools/build-index.js` çalıştırın: `data/search-index.js`
-  yeniden üretilir (başlık, özet, etiketler, anahtar kelimeler, aranabilir metin).
+- Arama indeksi tarayıcıda üretilir; ayrı bir derleme adımı yoktur.
+- İkonlar: yeni SVG ekledikten sonra `node tools/build-icons.js` çalıştırın
+  (`assets/icons/catalog.js` yeniden üretilir). Güncel olup olmadığını
+  `node tools/build-icons.js --check` söyler.
 
 ## Notlar
 
