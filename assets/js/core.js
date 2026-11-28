@@ -1251,8 +1251,9 @@
       ' data-nav-kind="' + esc(menuKind) + '">' +
       '<a class="nav-link nav-link--link" href="' + esc(navHref(it)) + '">' +
       icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>' +
+      '<span class="nav-sep" aria-hidden="true"></span>' +
       '<button class="nav-caret" type="button" data-nav-caret aria-expanded="false" aria-haspopup="true" ' +
-      'aria-label="' + esc(openLabel) + '" title="' + esc(openLabel) + '">' + icon('chevron-down', 15) + '</button>' +
+      'aria-label="' + esc(openLabel) + '" title="' + esc(openLabel) + '">' + icon('chevron-down', 14) + '</button>' +
       '<div class="nav-menu">' + navMenuHTML(groups) + '</div></div>';
   }
 
@@ -1379,34 +1380,44 @@
       if (b) b.setAttribute('aria-expanded', 'false');
     });
   }
+  /**
+   * Üçgen düğmesi: paneli açar/kapatır.
+   * Dinleyici BELGE düzeyinde (yakalama) durur: menü şeridi yeniden çizilse
+   * ya da düğüm yer değiştirse de tıklama kaybolmaz. Panel her açılışta
+   * yeniden doldurulur (kategoriler asenkron geldiği için bayat içerik kalmasın).
+   */
+  function toggleNavPanel(btn) {
+    var item = btn.closest('[data-nav-menu]');
+    if (!item) return;
+    var open = !item.classList.contains('is-open');
+    closeNavMenus(item);
+    if (open) {
+      var menu = qs('.nav-menu', item);
+      if (menu) {
+        var kind = item.getAttribute('data-nav-kind') || '';
+        var groups = navMenuGroups(kind);
+        menu.innerHTML = groups.length ? navMenuHTML(groups) : '';
+      }
+    }
+    item.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   function bindNavMenus(header) {
-    qsa('[data-nav-caret]', header).forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var item = btn.closest('[data-nav-menu]');
-        if (!item) return;
-        var open = !item.classList.contains('is-open');
-        closeNavMenus(item);
-        if (open) {
-          /* panel her açılışta YENİDEN çizilir: kategori listesi asenkron
-             geldiği için bayat/boş içerik kalmasın */
-          var menu = qs('.nav-menu', item);
-          if (menu) {
-            var kind = item.getAttribute('data-nav-kind') || '';
-            var groups = navMenuGroups(kind);
-            menu.innerHTML = groups.length ? navMenuHTML(groups) : '';
-          }
-        }
-        item.classList.toggle('is-open', open);
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      });
-    });
     if (navMenusBound) return;
     navMenusBound = true;
+    /* yakalama aşamasında: başka bir dinleyici stopPropagation yapsa bile çalışır */
     document.addEventListener('click', function (e) {
-      if (!e.target.closest('[data-nav-menu]')) closeNavMenus();
-    });
+      var btn = e.target.closest ? e.target.closest('[data-nav-caret]') : null;
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleNavPanel(btn);
+        return;
+      }
+      /* panel içine tıklama: açık kalsın; panel dışı: kapat */
+      if (!e.target.closest || !e.target.closest('[data-nav-menu]')) closeNavMenus();
+    }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeNavMenus();
     });
