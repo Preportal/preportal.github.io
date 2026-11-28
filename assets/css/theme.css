@@ -2457,16 +2457,19 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 }
 
 /* ==========================================================================
-   37. ŞERİT TAŞMASI — sekmeler sağdaki eylemlere binmesin (son söz)
+   38. ŞERİT: SEKMELER SAĞ EYLEMLERE BİNMESİN (ölçülmüş düzeltme)
    --------------------------------------------------------------------------
    Ekran görüntüsü: "Scripts" yarısı büyütecin altında, "<" oku "S" harfinin
-   üstünde. Neden: .nav flex:1 1 auto ile küçülüyor ama içeriği kırpılmıyor;
-   şerit kutudan taşıp sağdaki eylemlerin üstüne çiziliyor.
-   Çözüm: .nav kendi kırpar; panel .nav'ın içinde aşağı açıldığı için etkilenmez.
-   Oklar: sabit 28px yer, yalnızca opacity/visibility değişir.
+   üstünde. Nedenler:
+     a) .nav flex:1 1 auto ile küçülüyor ama İÇERİĞİ kırpılmıyor → şerit
+        kutudan taşıp sağdaki eylemlerin üstüne çiziliyor.
+     b) .nav-arrow yalnızca görünürken yer kaplıyordu; sınıf geç eklenince
+        ok sonradan araya giriyor, sekmeleri sağa itiyordu.
+   Çözüm: .nav kendi kırpar; oklar SABİT 28px yer kaplar, sadece görünürlüğü
+   değişir. Panel .nav'ın içinde AŞAĞI açıldığı için kırpmadan etkilenmez.
    ========================================================================== */
 .nav {
-  overflow: hidden;
+  overflow: hidden;   /* sekmeler .nav kutusunun dışına çizilemez */
   min-width: 0;
 }
 .nav > .nav-arrow {
