@@ -1145,6 +1145,13 @@
   function navMenuGroups(kind) {
     var all = categoriesWithCount();
     var top = all.filter(function (c) { return !c.parent || !Store.categories[c.parent]; });
+    /* güvenlik: panel HER ZAMAN en az bir satır içerir (boş panel açılmaz) */
+    var groups = navMenuGroupsRaw(kind, all, top);
+    if (groups && groups.length) return groups;
+    return [{ items: [{ href: 'index.html', label: T('nav.home'), icon: 'home' }] }];
+  }
+
+  function navMenuGroupsRaw(kind, all, top) {
 
     if (kind === 'categories') {
       return [
@@ -1417,7 +1424,9 @@
     navMenusBound = true;
     /* yakalama aşamasında: başka bir dinleyici stopPropagation yapsa bile çalışır */
     document.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-nav-caret]') : null;
+      var t = e.target;
+      if (!t || typeof t.closest !== 'function') t = (t && t.parentElement) || null;
+      var btn = t && t.closest ? t.closest('[data-nav-caret]') : null;
       if (btn) {
         e.preventDefault();
         e.stopPropagation();
@@ -1425,7 +1434,7 @@
         return;
       }
       /* panel içine tıklama: açık kalsın; panel dışı: kapat */
-      if (!e.target.closest || !e.target.closest('[data-nav-menu]')) closeNavMenus();
+      if (!t || !t.closest || !t.closest('[data-nav-menu]')) closeNavMenus();
     }, true);
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeNavMenus();
