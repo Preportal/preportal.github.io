@@ -1307,37 +1307,47 @@
     var box = qs('[data-nav-scroller]', header);
     if (!nav || !box) return;
 
-    function sync() {
-      var max = box.scrollWidth - box.clientWidth;
-      nav.classList.toggle('can-left', box.scrollLeft > 2);
-      nav.classList.toggle('can-right', max > 2 && box.scrollLeft < max - 2);
+    /* Şerit artık overflow:visible (panel kırpılmasın diye) → kendi başına
+       kaydırılamaz. Yatay kaydırmayı burada, sekme şeridinin üstünde
+       transform ile yapıyoruz; oklar sadece taşma varsa görünür. */
+    var offset = 0;
+
+    function overflowBy() {
+      var inner = box.scrollWidth || 0;
+      var vis = box.clientWidth || 0;
+      return Math.max(0, inner - vis);
     }
+    function applyOffset() {
+      var max = overflowBy();
+      if (offset > max) offset = max;
+      if (offset < 0) offset = 0;
+      box.style.transform = offset ? 'translateX(' + (-offset) + 'px)' : '';
+      nav.classList.toggle('can-left', offset > 2);
+      nav.classList.toggle('can-right', max - offset > 2);
+    }
+    function sync() { applyOffset(); }
     function step(dir) {
-      /* görünür genişliğin ~%70'i kadar kaydır: sekme ortada kalmasın */
-      var by = Math.max(120, Math.round(box.clientWidth * 0.7));
-      box.scrollBy({ left: dir * by, behavior: 'smooth' });
+      /* görünür genişliğin ~%70'i kadar kaydır */
+      var by = Math.max(120, Math.round((box.clientWidth || 400) * 0.7));
+      offset += dir * by;
+      applyOffset();
     }
 
     nav.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-nav-scroll]');
       if (btn) { e.preventDefault(); step(Number(btn.getAttribute('data-nav-scroll')) || 1); }
     });
-    box.addEventListener('scroll', function () {
-      sync();
-      /* smooth kaydırma bittiğinde sınıfları son hâline getir */
-      clearTimeout(box._syncT);
-      box._syncT = setTimeout(sync, 120);
-    }, { passive: true });
-    window.addEventListener('resize', sync);
+    window.addEventListener('resize', function () { offset = 0; applyOffset(); });
     /* yatay tekerlek / shift+tekerlek ile de kaydırılabilsin */
     box.addEventListener('wheel', function (e) {
-      if (box.scrollWidth <= box.clientWidth) return;
+      if (overflowBy() <= 2) return;
       if (Math.abs(e.deltaX) < Math.abs(e.deltaY) && !e.shiftKey) return;
       e.preventDefault();
-      box.scrollLeft += (e.deltaX || e.deltaY);
+      offset += (e.deltaX || e.deltaY);
+      applyOffset();
     }, { passive: false });
 
-    sync();
+    applyOffset();
     /* sekmeler sonradan da eklenebilir (kategoriler async geliyor) */
     if (window.ResizeObserver) new ResizeObserver(sync).observe(box);
     setTimeout(sync, 300);

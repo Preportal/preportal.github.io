@@ -2251,3 +2251,25 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 .nav-scroller { overflow: visible !important; scrollbar-width: none; }
 .nav-scroller::-webkit-scrollbar { display: none; }
 .nav-item--menu > .nav-menu { z-index: 200; }
+
+/* Sekmeler taşarsa kaydırma transform ile yapılır; şerit kendisi kaydırmaz.
+   Böylece panel kırpılmaz ve sekmeler üst üste binmez. */
+.nav-scroller { will-change: transform; }
+
+/* Solma maskeleri (.nav::before/::after) kaldırıldı: panelin üstünü de
+   soldurup 'iç içe geçmiş' görüntü veriyorlardı. Yerine oklar var. */
+.nav::before, .nav::after { display: none !important; }
+
+/* Ok düğmeleri: yalnızca gerçekten taşma varsa görünür ve yer kaplar */
+.nav-arrow {
+  flex: 0 0 auto;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.nav.can-left > .nav-arrow--prev,
+.nav.can-right > .nav-arrow--next {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
