@@ -1410,16 +1410,16 @@
    */
   function placeNavPanel(item) {
     var menu = qs('.nav-menu', item);
-    if (!menu || typeof item.getBoundingClientRect !== 'function') return;
-    var r = item.getBoundingClientRect();
+    if (!menu) return;
+    /* Konum CSS'te (sekmenin altında). Yalnızca ekran dışına taşarsa sağa hizala. */
+    menu.style.left = '';
+    menu.style.right = '';
+    menu.style.top = '';
+    var r = item.getBoundingClientRect ? item.getBoundingClientRect() : null;
     if (!r) return;
     var vw = window.innerWidth || 1280;
-    var w = menu.offsetWidth || 288;
-    var left = r.left;
-    if (left + w > vw - 12) left = Math.max(12, vw - w - 12);
-    menu.style.left = Math.round(left) + 'px';
-    menu.style.top = Math.round(r.bottom + 8) + 'px';
-    menu.style.right = 'auto';
+    var w = menu.offsetWidth || 300;
+    if (r.left + w > vw - 12) { menu.style.left = 'auto'; menu.style.right = '0'; }
   }
 
   /** Panel içeriğini (yeniden) üret: her açılışta taze içerik */

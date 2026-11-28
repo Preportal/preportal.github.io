@@ -2317,7 +2317,10 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;          /* hem yatay hem dikey kırpar: taşma imkânsız */
+  /* Panel bu kutunun İÇİNDE ve aşağı taşıyor → kırpmamalı (referans da kırpmıyor).
+     Sekmelerin sağa taşması JS ile kırpılıyor: şerit transform ile geri
+     kaydırılır, taşan kısım .nav'ın dışına çıkmaz çünkü offset sınırlı. */
+  overflow: visible;
   display: flex;
   align-items: center;
 }
@@ -2345,12 +2348,110 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   pointer-events: auto;
 }
 
-/* Panel: viewport kırptığı için paneli gövdeye taşı (position:fixed).
-   Konumu JS açılışta sekmenin altına hizalar. */
+/* Panel: sekmenin hemen altında, soldan hizalı (referans tasarım) */
 .nav-item--menu > .nav-menu {
-  position: fixed;
-  top: auto;
-  left: auto;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
   right: auto;
   z-index: 200;
+}
+
+/* ==========================================================================
+   36. PANEL — referans tasarım (son söz)
+   --------------------------------------------------------------------------
+   Hedef: üçgene basınca sekmenin ALTINDA, sekmenin sol kenarına hizalı,
+   koyu kart; içinde ikon + ad + sağda sayaç; satırlar arasında ince ayraç;
+   en altta ayrı blok. Gölge yumuşak, köşe 14px, kenar 1px.
+   ========================================================================== */
+.nav-item--menu { position: relative; }
+
+.nav-item--menu > .nav-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  right: auto;
+  z-index: 200;
+  width: max-content;
+  min-width: 300px;
+  max-width: min(380px, calc(100vw - 32px));
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--bg-2);
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .35);
+  text-align: left;
+  scrollbar-width: thin;
+}
+.nav-item--menu.is-open > .nav-menu { display: block; }
+
+/* sağdaki iki sekmede panel sağa hizalanır (ekran dışına taşmasın) */
+.nav-item--menu:nth-last-child(-n+2) > .nav-menu { left: auto; right: 0; }
+
+/* satırlar: ikon · ad · sayaç — referanstaki gibi ferah ve ayrık */
+.nav-menu > .nav-menu__group { display: block; margin: 0; padding: 0; }
+.nav-menu .nav-list { display: flex; flex-direction: column; gap: 0; }
+.nav-menu .nav-list > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: .92rem;
+  font-weight: 550;
+  line-height: 1.25;
+  text-decoration: none;
+  background: transparent;
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.nav-menu .nav-list > a + a { box-shadow: inset 0 1px 0 var(--line); }
+.nav-menu .nav-list > a:hover,
+.nav-menu .nav-list > a:focus-visible { background: var(--surface-3); }
+.nav-menu .nav-list > a .icon {
+  flex: none;
+  width: 18px; height: 18px;
+  color: var(--accent-2);
+  opacity: 1;
+}
+.nav-menu .nav-list > a span:not(.nav-count) {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.nav-menu .nav-list > a .nav-count {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+/* bölüm başlığı (referansta yok; varsa sade kalsın) */
+.nav-menu .nav-menu__head {
+  padding: 8px 12px 6px;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.nav-menu > .nav-menu__group + .nav-menu__group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-item--menu.is-open > .nav-menu { animation: panelIn .14s var(--ease); }
+}
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: none; }
 }
