@@ -80,6 +80,8 @@
     });
     CAT.aliases = (raw.aliases && typeof raw.aliases === 'object') ? raw.aliases : {};
     CAT.styleAliases = (raw.styleAliases && typeof raw.styleAliases === 'object') ? raw.styleAliases : {};
+    /* gömülü ikon yolları: { ad: '<path …/>' } */
+    CAT.inline = (raw.inline && typeof raw.inline === 'object') ? raw.inline : {};
     CAT.tags = (raw.tags && typeof raw.tags === 'object') ? raw.tags : {};
     CAT.groups = (raw.groups && typeof raw.groups === 'object') ? raw.groups : {};
     CAT.meta = (raw.meta && typeof raw.meta === 'object') ? raw.meta : {};
@@ -210,6 +212,11 @@
     var key = r.set + ':' + r.style + '/' + r.name;
     if (cache[key] != null) return cache[key];
 
+    /* 1) gömülü yol (katalogla birlikte gelir) — ağ isteği YOK, anında çizim */
+    var inline = CAT.inline && CAT.inline[r.name];
+    if (inline) { cache[key] = inline; return inline; }
+
+    /* 2) gömülü değilse dosyadan oku (yalnızca ilk sefer; sonra önbellek) */
     var out = '';
     var urls = candidates(r);
     for (var i = 0; i < urls.length && !out; i++) out = readSVG(urls[i]);
@@ -221,6 +228,37 @@
     }
     cache[key] = out;
     return out;
+  }
+
+  /** İkon dosyalarını PARALEL ön yükler (senkron okuma yok).
+   *  İkon seçici açılırken çağrılır: ızgara anında dolar. */
+  var prefetching = Object.create(null);
+  function prefetch(names) {
+    (names || []).forEach(function (n) {
+      var r = resolve(n);
+      if (!r) return;
+      var key = r.set + ':' + r.style + '/' + r.name;
+      if (cache[key] != null || prefetching[key]) return;
+      if (CAT.inline && CAT.inline[r.name]) { cache[key] = CAT.inline[r.name]; return; }
+      prefetching[key] = 1;
+      var urls = candidates(r);
+      (function tryNext(i) {
+        if (i >= urls.length) { delete prefetching[key]; return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', urls[i], true); /* asenkron: sayfayı kilitlemez */
+        xhr.onload = function () {
+          if (xhr.status === 200 || xhr.status === 0) {
+            var body = String(xhr.responseText || '')
+              .replace(/^[\s\S]*?<svg[^>]*>/i, '').replace(/<\/svg>[\s\S]*$/i, '')
+              .replace(/<!--[\s\S]*?-->/g, '').trim();
+            if (body) { cache[key] = body; delete prefetching[key]; return; }
+          }
+          tryNext(i + 1);
+        };
+        xhr.onerror = function () { tryNext(i + 1); };
+        try { xhr.send(null); } catch (e) { tryNext(i + 1); }
+      })(0);
+    });
   }
 
   function iconURL(name) {
@@ -302,6 +340,7 @@
     isKnown: isKnown,
     has: isKnown,
     iconURL: iconURL,
+    prefetch: prefetch,
     iconNames: iconNames,
     iconSets: iconSets,
     iconsIn: iconsIn,

@@ -565,21 +565,37 @@
       }).join('') : '';
     }
 
+    /* ızgara sonuçları parça parça çizilir: 60 ikonu tek seferde basmak
+       ilk açılışta yarım saniyeden fazla kilitlenmeye yol açıyordu */
+    var ICON_PAGE = 30;
+
+    function iconButtonHTML(n) {
+      return '<button class="icon-pick" type="button" role="option" data-icon-name="' + P.esc(n) + '" ' +
+        'title="' + P.esc(n) + '" aria-label="' + P.esc(n) + '">' + P.icon(n, 20) + '</button>';
+    }
+
     function paintIconGrid() {
       var grid = P.qs('#catIconGrid');
       if (!grid) return;
       var q = (P.qs('#catIconSearch') || {}).value || '';
-      var list = P.searchIcons ? P.searchIcons(q, 300) : [];
+      /* aramada 120'ye kadar, ilk açılışta 60 aday; ekrana 30'arlık parçalar */
+      var list = P.searchIcons ? P.searchIcons(q, q ? 120 : 60) : [];
       var set = iconState.set;
       if (set && set !== 'all') {
         var inSet = {};
         (P.iconsIn ? P.iconsIn(set) : []).forEach(function (n) { inSet[n] = 1; });
         list = list.filter(function (n) { return inSet[n]; });
       }
-      grid.innerHTML = list.length ? list.map(function (n) {
-        return '<button class="icon-pick" type="button" role="option" data-icon-name="' + P.esc(n) + '" ' +
-          'title="' + P.esc(n) + '" aria-label="' + P.esc(n) + '">' + P.icon(n, 20) + '</button>';
-      }).join('') : '<span class="muted" style="font-size:.84rem">' + P.esc(T('admin.iconNoResults')) + '</span>';
+      grid.dataset.queue = JSON.stringify(list.slice(ICON_PAGE));
+      grid.innerHTML = list.length ? list.slice(0, ICON_PAGE).map(iconButtonHTML).join('')
+        : '<span class="muted" style="font-size:.84rem">' + P.esc(T('admin.iconNoResults')) + '</span>';
+      if (list.length > ICON_PAGE) {
+        var more = document.createElement('div');
+        more.className = 'icon-picker__more';
+        more.innerHTML = '<button class="btn btn--ghost btn--sm" type="button" data-icon-more>' +
+          P.esc(T('admin.iconMore', { n: list.length - ICON_PAGE })) + '</button>';
+        grid.appendChild(more);
+      }
       var info = P.qs('#catIconInfo');
       if (info) info.textContent = T('admin.iconCount', { n: list.length });
       paintIconPreview();
@@ -613,7 +629,15 @@
       P.qs('#catIconPreview').addEventListener('click', function () { toggleIconPicker(P.qs('#catIconPicker').hidden); });
       P.qs('#catIconClose').addEventListener('click', function () { toggleIconPicker(false); });
       P.qs('#catIconClear').addEventListener('click', function () { setIcon('folder'); });
-      P.qs('#catIconSearch').addEventListener('input', paintIconGrid);
+      var searchTimer = 0;
+      P.qs('#catIconSearch').addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        /* 180 ms bekle: her tuşta ızgarayı yeniden çizmek yerine bir kez çiz */
+        searchTimer = setTimeout(function () {
+          if (P.prefetchIcons && P.searchIcons) P.prefetchIcons(P.searchIcons(P.qs('#catIconSearch').value, 60));
+          paintIconGrid();
+        }, 180);
+      });
       P.qs('#catIconSet').addEventListener('change', function (e) {
         iconState.set = e.target.value;
         paintIconGrid();
@@ -631,6 +655,18 @@
         paintIconPreview();
       });
       P.qs('#catIconGrid').addEventListener('click', function (e) {
+        var more = e.target.closest('[data-icon-more]');
+        if (more) {
+          var grid = P.qs('#catIconGrid');
+          var queue = JSON.parse(grid.dataset.queue || '[]');
+          var next = queue.splice(0, ICON_PAGE);
+          grid.dataset.queue = JSON.stringify(queue);
+          if (P.prefetchIcons) P.prefetchIcons(next);
+          more.insertAdjacentHTML('beforebegin', next.map(iconButtonHTML).join(''));
+          if (!queue.length) more.remove();
+          else more.firstChild.textContent = T('admin.iconMore', { n: queue.length });
+          return;
+        }
         var b = e.target.closest('[data-icon-name]');
         if (!b) return;
         setIcon(b.getAttribute('data-icon-name'));
@@ -722,6 +758,13 @@
     /* ---------- olaylar ---------- */
     P.qs('#catSlug').addEventListener('input', function () { slugTouched = true; updatePreview(); });
     mountIconPicker();
+    /* ikon seçiciyi şimdi bir kez hazırla: ilk "İkon seç" tıklamasında bekleme olmasın */
+    if (P.qs('#catIconPicker') && !P.qs('#catIconPicker').dataset.painted) {
+      P.qs('#catIconSet').innerHTML = iconSetsOptions();
+      paintIconGroups();
+      paintIconGrid();
+      P.qs('#catIconPicker').dataset.painted = '1';
+    }
     ['catParent', 'catOrder', 'catKeywords'].forEach(function (id) {
       var el = P.qs('#' + id);
       el.addEventListener('input', updatePreview);
