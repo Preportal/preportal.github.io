@@ -426,6 +426,7 @@
     "iconAllSets": "Все наборы иконок",
     "iconCount": "{n} иконок",
     "iconNoResults": "Нет иконок по запросу.",
+    "iconMore": "Ещё {n} иконок",
     "iconGroup": {
       "category-icons": "Иконки категорий",
       "interface": "Интерфейс"

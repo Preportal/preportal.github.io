@@ -1424,6 +1424,7 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
 }
 .icon-pick:hover { color: var(--accent-2); border-color: var(--accent-line); background: var(--surface-3); transform: translateY(-1px); }
 .icon-pick.is-active { color: var(--accent-2); border-color: var(--accent-2); background: var(--accent-soft); }
+.icon-picker__more { grid-column: 1 / -1; display: flex; justify-content: center; padding: 6px 0; }
 .icon-picker__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .icon-picker__foot small { font-family: var(--mono); font-size: .72rem; }
 

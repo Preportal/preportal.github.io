@@ -426,6 +426,7 @@
     "iconAllSets": "All icon sets",
     "iconCount": "{n} icons",
     "iconNoResults": "No icon matches your search.",
+    "iconMore": "{n} more icons",
     "iconGroup": {
       "category-icons": "Category icons",
       "interface": "Interface"
