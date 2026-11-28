@@ -1913,3 +1913,29 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   .brand-text { display: none; }
 }
 
+/* ---------- 29. açılır panel: içerik düzeni ----------
+   Panel her açılışta yeniden çizilir; başlık ve satırlar net ayrışsın,
+   panel boş görünmesin. */
+.nav-menu { min-width: 268px; }
+.nav-menu__group { display: block; }
+.nav-menu__head {
+  padding: 9px 10px 6px;
+  font-size: .66rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.nav-menu__group + .nav-menu__group {
+  margin-top: 6px; padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.nav-list a { min-height: 36px; }
+.nav-list a .icon { flex: none; }
+.nav-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-cat__title { min-height: 36px; }
+.nav-cat__title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* panel açılışında kayma olmasın: başlık bloğu sabit yükseklikte */
+.nav-item--menu.is-open .nav-menu { animation: menuIn .14s var(--ease); }
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}

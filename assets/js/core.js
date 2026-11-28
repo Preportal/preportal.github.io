@@ -1045,7 +1045,8 @@
      ve menüye otomatik eklenir (catalog: {...} alanı olanlar ayrı sekme). */
   var NAV_ITEMS = [
     { href: 'index.html', key: 'nav.home', icon: 'home', menu: 'home' },
-    { href: 'category.html', key: 'nav.categories', icon: 'grid', menu: 'categories' },
+    /* "Kategoriler" sekmesi de tek katalog sayfasını kullanır (?cat=all) */
+    { href: 'catalog.html?cat=all', key: 'nav.categories', icon: 'grid', menu: 'categories' },
     /* Blog ve Görsel artık üst çubukta sekme değil: kategorilerin açılır
        panellerinden ve mobil menüden erişilir (çubuk taşmasın). */
     { href: 'blog.html', key: 'nav.blog', icon: 'pen', menu: 'blog', drawerOnly: true },
@@ -1145,7 +1146,14 @@
     var all = categoriesWithCount();
     var top = all.filter(function (c) { return !c.parent || !Store.categories[c.parent]; });
 
-    if (kind === 'categories') return [{ tree: true }];
+    if (kind === 'categories') {
+      return [
+        {
+          items: [{ href: 'catalog.html?cat=all', label: T('nav.categories'), icon: 'grid' }]
+        },
+        { tree: true }
+      ];
+    }
 
     /* kategori sekmesi (category/<slug>.js → catalog: {...}):
        kendi alt kategorileri + "tümü" bağlantısı; hepsi tek sayfada */
@@ -1153,18 +1161,17 @@
       var slug = kind.indexOf('catalog:') === 0 ? kind.slice(8) : '';
       var subs2 = slug ? navSubCategories(slug) : [];
       var cat = slug ? Store.categories[slug] : null;
+      /* panelin İLK satırı: bu bölümün kendi sayfası */
+      var head = [{
+        href: cat ? cat.path : 'catalog.html?cat=all',
+        label: cat ? cat.name : T('nav.categories'),
+        icon: cat ? cat.icon : DEFAULT_ICON
+      }];
+      /* alt kategoriler varsa listelenir; yoksa diğer kategoriler kısayol olur */
+      var rest = subs2.length ? navCatItems(subs2) : navCatItems(top.filter(function (c) { return c.slug !== slug; }));
       return [
-        {
-          title: subs2.length ? T('categories.subcategories') : T('nav.categories'),
-          items: navCatItems(subs2.length ? subs2 : top)
-        },
-        {
-          items: [{
-            href: cat ? cat.path : 'category.html',
-            label: cat ? cat.name : T('nav.categories'),
-            icon: cat ? cat.icon : DEFAULT_ICON
-          }]
-        }
+        { items: head },
+        { title: subs2.length ? T('categories.subcategories') : T('nav.categories'), items: rest }
       ];
     }
 
@@ -1239,7 +1246,8 @@
         icon(it.icon, 17) + '<span>' + esc(label) + '</span></a>';
     }
     var openLabel = label + ' · ' + T('actions.menu');
-    return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu>' +
+    return '<div class="nav-item nav-item--menu' + (active ? ' is-active' : '') + '" data-nav-menu' +
+      ' data-nav-kind="' + esc(menuKind) + '">' +
       '<button class="nav-link nav-link--menu" type="button" data-nav-caret aria-expanded="false" ' +
       'aria-haspopup="true" aria-label="' + esc(openLabel) + '">' +
       icon(it.icon, 17) + '<span>' + esc(label) + '</span>' + icon('chevron-down', 14) +
@@ -1357,6 +1365,16 @@
         if (!item) return;
         var open = !item.classList.contains('is-open');
         closeNavMenus(item);
+        if (open) {
+          /* panel her açılışta YENİDEN çizilir: kategori listesi asenkron
+             geldiği için bayat/boş içerik kalmasın */
+          var menu = qs('.nav-menu', item);
+          if (menu) {
+            var kind = item.getAttribute('data-nav-kind') || '';
+            var groups = navMenuGroups(kind);
+            menu.innerHTML = groups.length ? navMenuHTML(groups) : '';
+          }
+        }
         item.classList.toggle('is-open', open);
         btn.setAttribute('aria-expanded', open ? 'true' : 'false');
       });

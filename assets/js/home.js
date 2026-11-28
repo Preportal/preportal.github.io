@@ -18,13 +18,17 @@
 
     var cats = P.categoryTree();
     var posts = P.publishedPosts();
-    state.cat = P.param('cat') || '';
+    /* ?cat=all → tüm kategoriler: sekme vurgusu "Tümü", filtre yok */
+    var rawCat = P.param('cat') || '';
+    state.cat = (rawCat === 'all') ? '' : rawCat;
+    state.allCats = (rawCat === 'all');
 
     var head = P.qs('#homeTitle');
     var sub = P.qs('#homeSub');
 
     function paintHead() {
-      if (head) head.textContent = state.cat ? P.getCategory(state.cat).name : T('home.latestTitle');
+      if (head) head.textContent = state.cat ? P.getCategory(state.cat).name
+        : (state.allCats ? T('home.catalogTitle') : T('home.latestTitle'));
       if (sub) sub.textContent = T('home.latestSub');
     }
 
@@ -82,6 +86,7 @@
     }
 
     function setActive(slug) {
+      if (state.allCats && slug) slug = '';
       P.qsa('#homeCatTabs [data-cat]').forEach(function (a) {
         a.classList.toggle('is-active', (a.getAttribute('data-cat') || '') === (slug || ''));
       });
