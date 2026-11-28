@@ -444,7 +444,6 @@
     "catLangDefault": "varsayılan",
     "catNameRequired": "Kategori adı zorunlu",
     "catSlugTaken": "\"{slug}\" slug'ı zaten kullanılıyor",
-    "catIndexHint": "data/categories.js'i de unutma: yeni kategorinin menüde çıkması için `node tools/build-index.js` çalıştır.",
     "catCycle": "Bir kategori kendi alt kategorisinin altına taşınamaz",
     "catPreview": "Kategori ağacı",
     "catScript": "category/<slug>.js",
