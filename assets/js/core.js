@@ -1312,9 +1312,12 @@
        transform ile yapıyoruz; oklar sadece taşma varsa görünür. */
     var offset = 0;
 
+    var viewport = qs('.nav-viewport', header) || box.parentNode;
+
     function overflowBy() {
+      /* içerik genişliği scroller'ın kendi ölçüsü, görünür genişlik viewport'ın */
       var inner = box.scrollWidth || 0;
-      var vis = box.clientWidth || 0;
+      var vis = (viewport && viewport.clientWidth) || box.clientWidth || 0;
       return Math.max(0, inner - vis);
     }
     function applyOffset() {
@@ -1480,7 +1483,7 @@
         '</a>',
         '<nav class="nav" id="primaryNav" aria-label="' + esc(T('actions.menu')) + '">' +
         '<button class="nav-arrow nav-arrow--prev" type="button" data-nav-scroll="-1" aria-label="' + esc(T('actions.prev')) + '">' + icon('chevron-left', 16) + '</button>' +
-        '<div class="nav-scroller" data-nav-scroller>' + navHTML() + '</div>' +
+        '<div class="nav-viewport"><div class="nav-scroller" data-nav-scroller>' + navHTML() + '</div></div>' +
         '<button class="nav-arrow nav-arrow--next" type="button" data-nav-scroll="1" aria-label="' + esc(T('actions.next')) + '">' + icon('chevron-right', 16) + '</button>' +
         drawerHTML() + '</nav>',
         '<div class="header-actions">',

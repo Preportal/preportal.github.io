@@ -2273,3 +2273,29 @@ table.admin-table { width: 100%; border-collapse: collapse; font-size: .855rem; 
   visibility: visible;
   pointer-events: auto;
 }
+
+/* ==========================================================================
+   34. ŞERİT MİMARİSİ — kırpan kutu + kaydıran kutu
+   --------------------------------------------------------------------------
+   Sorun: şerit hem kırpmamalı (panel taşsın) hem kırpmalı (sekmeler üst
+   çubuğun sağına taşmasın). İkisi tek kutuda olmaz.
+   Çözüm: iki kutu.
+     .nav-viewport  → kırpar (overflow: hidden), genişliği flex ile sınırlar
+     .nav-scroller  → kırpmaz, içeriği transform ile kaydırılır
+   Panel .nav-scroller içinde olduğu için viewport'un alt kenarından taşar;
+   viewport yalnızca YATAY eksende kırptığı için panel görünür kalır.
+   ========================================================================== */
+.nav-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: hidden;   /* sekmeler sağdaki eylemlere taşmasın */
+  overflow-y: visible;  /* panel aşağı taşabilsin (tek eksende kırpma) */
+  display: flex;
+  align-items: center;
+}
+.nav-viewport > .nav-scroller {
+  flex: 0 0 auto;
+  min-width: max-content;
+  overflow: visible !important;
+}
