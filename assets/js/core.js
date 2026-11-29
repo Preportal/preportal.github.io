@@ -20,6 +20,27 @@
     return window.PP_I18N ? window.PP_I18N.meta().intl || window.PP_I18N.current() : 'en';
   }
 
+  /* Arayüzde görünen kategorilerin dili: bölge kodları da temel koda indirilir
+     ('tr-TR' → 'tr'); çeviri sözlükleri anahtarları temel kodla tutar. */
+  function uiLang() {
+    var code = (window.PP_I18N && window.PP_I18N.current()) || CFG.defaultLang || 'en';
+    return String(code).toLowerCase().split('-')[0];
+  }
+
+  /** { en: '…', tr: '…' } gibi çok dilli bir alandan geçerli dilin değerini seçer. */
+  function pickLang(map) {
+    if (!map || typeof map !== 'object') return '';
+    var lang = uiLang();
+    var first = function (v) { return typeof v === 'string' ? v.trim() : ''; };
+    if (first(map[lang])) return first(map[lang]);
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i]).toLowerCase().split('-')[0] !== lang) continue;
+      if (first(map[keys[i]])) return first(map[keys[i]]);
+    }
+    return '';
+  }
+
   /* ---------- depo (registry) ---------- */
   var Store = {
     posts: Object.create(null),
@@ -289,16 +310,19 @@
     return '';
   }
 
+  /**
+   * Kategorinin GÖRÜNEN kaydı: ad ve açıklama her zaman geçerli dile çevrilir.
+   * Sıra: 1) category/<slug>.js → names/descriptions
+   *        2) lang/<code>.json → categoryNames.<slug>
+   *        3) dosyadaki varsayılan (İngilizce) ad/açıklama
+   * Menü, altbilgi, kartlar ve sayfa başlıkları buradan beslenir; ham kayıt
+   * (Store.categories) yalnızca dosyadaki değerleri taşır.
+   */
   function getCategory(slug) {
     var raw = Store.categories[slug] || { slug: slug, name: slug.charAt(0).toUpperCase() + slug.slice(1), description: '', icon: DEFAULT_ICON };
     var out = Object.assign({}, raw);
-    var lang = (window.PP_I18N && window.PP_I18N.current()) || '';
-
-    /* 1) kategorinin kendi dil alanları (admin paneli)  2) lang/<code>.json  3) varsayılan ad */
-    var ownName = lang && raw.names ? raw.names[lang] : '';
-    var ownDesc = lang && raw.descriptions ? raw.descriptions[lang] : '';
-    var name = ownName || categoryLabel(slug, 'name');
-    var desc = ownDesc || categoryLabel(slug, 'description');
+    var name = pickLang(raw.names) || categoryLabel(slug, 'name');
+    var desc = pickLang(raw.descriptions) || categoryLabel(slug, 'description');
     if (name) out.name = name;
     if (desc) out.description = desc;
     return out;
@@ -1053,11 +1077,14 @@
     { href: 'upload.html', key: 'nav.media', icon: 'upload', menu: 'media', drawerOnly: true }
   ];
 
-  /** Kategori dosyalarından gelen katalog sekmeleri (apps, games, …) */
+  /** Kategori dosyalarından gelen katalog sekmeleri (apps, games, …)
+   *  Adlar getCategory() ile çözülür: dil değişince sekmeler de çevrilir. */
   function catalogNavItems() {
-    return Object.keys(Store.categories).map(function (k) { return Store.categories[k]; })
+    return Object.keys(Store.categories).map(function (k) {
+      return Store.categories[k] ? getCategory(k) : null;
+    })
       .filter(function (c) { return !!c; })
-      .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || a.slug.localeCompare(b.slug); })
+      .sort(function (a, b) { return (a.order || 0) - (b.order || 0) || String(a.slug).localeCompare(String(b.slug)); })
       .map(function (c) {
         return {
           href: catPath(c.slug),
@@ -1167,10 +1194,11 @@
     if (kind === 'catalog' || kind.indexOf('catalog:') === 0) {
       var slug = kind.indexOf('catalog:') === 0 ? kind.slice(8) : '';
       var subs2 = slug ? navSubCategories(slug) : [];
-      var cat = slug ? Store.categories[slug] : null;
+      /* çevrilmiş kayıt: panel başlığı da dil değişiminde güncellenir */
+      var cat = slug && Store.categories[slug] ? getCategory(slug) : null;
       /* panelin İLK satırı: bu bölümün kendi sayfası */
       var head = [{
-        href: cat ? cat.path : 'catalog.html?cat=all',
+        href: cat ? catPath(cat.slug) : 'catalog.html?cat=all',
         label: cat ? cat.name : T('nav.categories'),
         icon: cat ? cat.icon : DEFAULT_ICON
       }];
