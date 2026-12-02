@@ -995,7 +995,7 @@ function mountAds(scope, ads) {
       }
       holder.innerHTML = rt.headHtml;
     }
-    mountAds();
+    mountAds(null, rt.ads);
     var js = rt.customJs;
     if (js) listenOnce('load', function () { setTimeout(function () { injectScript('custom', js); }, 0); });
   }
