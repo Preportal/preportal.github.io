@@ -928,37 +928,60 @@
   }
 
   /* Reklam slotları: data-ad="header|sidebar|inline|footer" → her eşleşen alana basılır */
-  function mountAds(scope) {
-    var ads = CFG.ads || {};
-    if (!ads.enabled) return;
-    var root = scope || document;
-    var slots = qsa('[data-ad]', root);
-    if (!slots.length) return;
-    slots.forEach(function (slot) {
-      var key = slot.getAttribute('data-ad');
-      var list = Array.isArray(ads.slots) ? ads.slots.filter(function (a) { return a && a.enabled !== false && a.slot === key && a.code; }) : [];
-      if (!list.length) { slot.hidden = true; return; }
-      slot.hidden = false;
-      var html = '';
-      list.forEach(function (a) {
-        html += '<div class="ad-slot__item" data-ad-id="' + esc(a.id || key) + '">' + a.code + '</div>';
-        (a.scripts || []).forEach(function (src, i) {
-          html += '<script data-ad-src="' + esc(src) + '" data-ad-id="' + esc((a.id || key) + '-' + i) + '"></script>';
-        });
-      });
-      slot.innerHTML = '<span class="ad-slot__label">' + esc(T('ads.label')) + '</span>' + html;
-      /* <template> içindeki <script> çalışmaz: elle yeniden oluştur */
-      qsa('script[data-ad-src]', slot).forEach(function (old) {
-        var s = document.createElement('script');
-        s.src = old.getAttribute('data-ad-src');
-        s.async = true;
-        s.setAttribute('data-ad-id', old.getAttribute('data-ad-id'));
-        old.parentNode.replaceChild(s, old);
+function mountAds(scope, ads) {
+  ads = ads || {};
+  if (!ads.enabled) return;
+
+  var root = scope || document;
+  var slots = qsa('[data-ad]', root);
+  if (!slots.length) return;
+
+  slots.forEach(function (slot) {
+    var key = slot.getAttribute('data-ad');
+
+    var list = Array.isArray(ads.slots)
+      ? ads.slots.filter(function (a) {
+          return a &&
+            a.enabled !== false &&
+            a.slot === key &&
+            (a.code || (Array.isArray(a.scripts) && a.scripts.length));
+        })
+      : [];
+
+    if (!list.length) {
+      slot.hidden = true;
+      return;
+    }
+
+    slot.hidden = false;
+    var html = '';
+
+    list.forEach(function (a) {
+      html += '<div class="ad-slot__item" data-ad-id="' +
+        esc(a.id || key) + '">' + (a.code || '') + '</div>';
+
+      (a.scripts || []).forEach(function (src, i) {
+        html += '<script data-ad-src="' + esc(src) +
+          '" data-ad-id="' + esc((a.id || key) + '-' + i) +
+          '"></script>';
       });
     });
-  }
 
-  /** config.runtime (data/runtime.js) → özel CSS, özel JS, reklamlar */
+    slot.innerHTML =
+      '<span class="ad-slot__label">' + esc(T('ads.label')) +
+      '</span>' + html;
+
+    qsa('script[data-ad-src]', slot).forEach(function (old) {
+      var s = document.createElement('script');
+      s.src = old.getAttribute('data-ad-src');
+      s.async = true;
+      s.setAttribute('data-ad-id', old.getAttribute('data-ad-id'));
+      old.parentNode.replaceChild(s, old);
+    });
+  });
+}
+ 
+   /** config.runtime (data/runtime.js) → özel CSS, özel JS, reklamlar */
   function mountRuntime() {
     var rt = CFG.runtime || {};
     if (rt.customCss) injectStyle('custom', rt.customCss);
