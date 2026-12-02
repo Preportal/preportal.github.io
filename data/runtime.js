@@ -10,36 +10,44 @@ window.PREPORTAL_RUNTIME = {
     enabled: true,
     slots: [
       {
-        "id": "header-mx6gvf68",
+        "id": "header-mx6jj62c",
         "slot": "header",
         "name": "Header1",
         "enabled": true,
-        "code": "<script>\n  atOptions = {\n    'key' : '1aeae366a25dbfe1426cf1ba8ae1ddae',\n    'format' : 'iframe',\n    'height' : 90,\n    'width' : 728,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/1aeae366a25dbfe1426cf1ba8ae1ddae\"></script>",
-        "scripts": []
+        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script><div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
+        "scripts": [
+          "<script>atOptions={key:\"1aeae366a25dbfe1426cf1ba8ae1ddae\",format:\"iframe\",height:90,width:728,params:{}}</script><script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/1aeae366a25dbfe1426cf1ba8ae1ddae\"></script>"
+        ]
       },
       {
-        "id": "sidebar-mx6h3kkp",
+        "id": "sidebar-mx6jmlnk",
         "slot": "sidebar",
-        "name": "Sidebar1",
+        "name": "Sidebar2",
         "enabled": true,
-        "code": "<script>\n  atOptions = {\n    'key' : '15221ef20f3629e3c4b54c19831dea5b',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/15221ef20f3629e3c4b54c19831dea5b\"></script>",
-        "scripts": []
+        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script><div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
+        "scripts": [
+          "<script>atOptions={key:\"15221ef20f3629e3c4b54c19831dea5b\",format:\"iframe\",height:250,width:300,params:{}}</script><script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/15221ef20f3629e3c4b54c19831dea5b\"></script>"
+        ]
       },
       {
-        "id": "inline-mx6h58cw",
+        "id": "inline-mx6jmzi2",
         "slot": "inline",
         "name": "In article1",
         "enabled": true,
-        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script>\n<div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
-        "scripts": []
+        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script><div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
+        "scripts": [
+          "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script><div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>"
+        ]
       },
       {
-        "id": "footer-mx6h5m5d",
+        "id": "footer-mx6jnrml",
         "slot": "footer",
         "name": "Footer1",
         "enabled": true,
-        "code": "<script>\n  atOptions = {\n    'key' : 'dc4ecb854080886d24921a596e668979',\n    'format' : 'iframe',\n    'height' : 60,\n    'width' : 468,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/dc4ecb854080886d24921a596e668979\"></script>",
-        "scripts": []
+        "code": "<script>atOptions={key:\"dc4ecb854080886d24921a596e668979\",format:\"iframe\",height:60,width:468,params:{}}</script><script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/dc4ecb854080886d24921a596e668979\"></script>",
+        "scripts": [
+          "<script>atOptions={key:\"dc4ecb854080886d24921a596e668979\",format:\"iframe\",height:60,width:468,params:{}}</script><script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/dc4ecb854080886d24921a596e668979\"></script>"
+        ]
       }
     ]
   }
