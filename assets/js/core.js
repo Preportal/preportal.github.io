@@ -983,7 +983,7 @@ function mountAds(scope, ads) {
  
    /** config.runtime (data/runtime.js) → özel CSS, özel JS, reklamlar */
   function mountRuntime() {
-    var rt = CFG.runtime || {};
+    var rt = window.PREPORTAL_RUNTIME || CFG.runtime || {};
     if (rt.customCss) injectStyle('custom', rt.customCss);
     if (rt.headHtml) {
       var holder = document.getElementById('pp-head-html');
