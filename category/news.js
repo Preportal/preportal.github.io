@@ -5,5 +5,5 @@ window.PREPORTAL_CATEGORY.register({
   description: 'Announcements and release notes.',
   descriptions: { 'tr': 'Duyurular ve güncelleme notları.', 'ru': 'Анонсы и заметки об обновлениях.' },
   icon: 'ad',
-  order: 40
+  order: 50
 });
