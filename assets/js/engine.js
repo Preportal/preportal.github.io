@@ -437,14 +437,21 @@
         var ch = text[i];
         if (ch === '{') depth++;
         else if (ch === '}') { depth--; if (depth === 0) { i++; break; } }
-        else if (ch === "'") { /* skip string literals */
+        else if (ch === "'" || ch === '"' || ch === '`') { /* skip string literals */
+          /* kaçışlı tırnaklar (couldn\'t) stringi bitirmez — eskiden burada
+             sayım bozuluyor ve kategori sessizce atılıyordu */
           var j = i + 1;
-          while (j < text.length && text[j] !== "'") j++;
+          while (j < text.length && text[j] !== ch) {
+            if (text[j] === '\\') j++;
+            j++;
+          }
           i = j;
-        } else if (ch === '"') {
-          var j2 = i + 1;
-          while (j2 < text.length && text[j2] !== '"') j2++;
-          i = j2;
+        } else if (ch === '/' && text[i + 1] === '*') { /* skip block comments */
+          var end = text.indexOf('*/', i + 2);
+          i = end === -1 ? text.length : end + 1;
+        } else if (ch === '/' && text[i + 1] === '/') { /* skip line comments */
+          var nl = text.indexOf('\n', i + 2);
+          i = nl === -1 ? text.length : nl;
         }
         i++;
       }
