@@ -1303,6 +1303,11 @@ kbd {
 }
 .ad-slot__item { display: grid; place-items: center; gap: 8px; }
 .ad-slot img, .ad-slot iframe { max-width: 100%; }
+/* reklam iframe'i: genişlik slotu doldurur, yükseklik içeriğe göre JS ile ayarlanır */
+.ad-slot__frame { display: block; width: 100%; height: 0; border: 0; background: transparent; overflow: hidden; }
+/* reklam henüz içerik üretmediyse "Advertisement" etiketi tek başına görünmez */
+.ad-slot:not(.is-filled) .ad-slot__label { display: none; }
+.ad-slot__item.is-empty { gap: 0; }
 .ad-slot--sidebar { margin: 0; }
 
 /* ---------- 17. yönetim paneli ---------- */

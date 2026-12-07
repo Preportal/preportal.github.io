@@ -923,81 +923,213 @@
     if (old) old.parentNode.removeChild(old);
     var s = document.createElement('script');
     s.id = 'pp-script-' + id;
-    s.textContent = 'try{\n' + code + '\n}catch(e){console.error("[PrePortal custom js]",e);}';
+    /* try{} sarmalı yok: let/const/function tanımları global kalsın,
+       hatalar tarayıcı konsoluna dosya/satır bilgisiyle düşsün */
+    s.textContent = code;
     document.body.appendChild(s);
   }
 
+  /**
+   * HTML parçasını (script'ler dahil) hedefe ekler ve script'leri ÇALIŞTIRIR.
+   * innerHTML ile eklenen <script> etiketleri tarayıcı tarafından asla
+   * çalıştırılmaz — eski kodda reklamların görünmemesinin asıl nedeni buydu.
+   * Script'ler sırayla yüklenir (ör. önce atOptions, sonra invoke.js).
+   */
+  function appendHtml(target, html) {
+    var tpl = document.createElement('template');
+    tpl.innerHTML = String(html || '');
+    var nodes = Array.prototype.slice.call(tpl.content.childNodes);
+    return nodes.reduce(function (chain, node) {
+      return chain.then(function () {
+        if (node.nodeName !== 'SCRIPT') {
+          /* iç içe script'ler (ör. <div><script>) de çalışsın */
+          var inner = node.querySelectorAll ? Array.prototype.slice.call(node.querySelectorAll('script')) : [];
+          inner.forEach(function (s) { s.parentNode.removeChild(s); });
+          target.appendChild(node);
+          return inner.reduce(function (c, s) {
+            return c.then(function () { return runScript(target, s); });
+          }, Promise.resolve());
+        }
+        return runScript(target, node);
+      });
+    }, Promise.resolve());
+  }
+
+  function runScript(target, old) {
+    return new Promise(function (resolve) {
+      var s = document.createElement('script');
+      Array.prototype.forEach.call(old.attributes, function (a) { s.setAttribute(a.name, a.value); });
+      if (old.src) {
+        /* sıra korunur; async olanlar beklenmez */
+        var wait = !old.hasAttribute('async') && !old.hasAttribute('defer');
+        if (!old.hasAttribute('async')) s.async = false;
+        s.onload = s.onerror = function () { resolve(); };
+        target.appendChild(s);
+        if (!wait) resolve();
+      } else {
+        s.textContent = old.textContent;
+        target.appendChild(s);
+        resolve();
+      }
+    });
+  }
+
+  /** Kullanıcı <style>/<script> etiketiyle yapıştırdıysa etiketleri ayıklar */
+  function unwrapTag(code, tag) {
+    var str = String(code || '').trim();
+    var re = new RegExp('^<' + tag + '\\b[^>]*>([\\s\\S]*?)<\\/' + tag + '>$', 'i');
+    var m = str.match(re);
+    return m ? m[1] : str;
+  }
+
   /* Reklam slotları: data-ad="header|sidebar|inline|footer" → her eşleşen alana basılır */
-function mountAds(scope, ads) {
-  ads = ads || {};
-  if (!ads.enabled) return;
+  function adsConfig() {
+    var rt = window.PREPORTAL_RUNTIME || CFG.runtime || {};
+    return rt.ads || {};
+  }
 
-  var root = scope || document;
-  var slots = qsa('[data-ad]', root);
-  if (!slots.length) return;
+  /**
+   * Her reklam kendi iframe'inde (srcdoc) çalışır:
+   *  - document.write kullanan reklam kodları (atOptions/invoke.js) çalışır;
+   *    sayfa yüklendikten sonra ana belgede document.write sayfayı silerdi.
+   *  - Aynı kod birden çok slotta kullanılabilir: "container-<id>" gibi
+   *    sabit kimlikler her iframe'de ayrı olduğundan çakışmaz.
+   *  - Reklamın CSS/JS hatası sitenin kendisini bozamaz.
+   * iframe aynı kökenlidir (sandbox yok); yüksekliği içeriğe göre ayarlanır.
+   */
+  function adFrame(a, key) {
+    var frame = document.createElement('iframe');
+    frame.className = 'ad-slot__frame';
+    frame.setAttribute('title', T('ads.label'));
+    frame.setAttribute('scrolling', 'no');
+    frame.setAttribute('frameborder', '0');
+    frame.setAttribute('data-ad-id', a.id || key);
+    var scripts = (Array.isArray(a.scripts) ? a.scripts : []).map(function (src) {
+      return '<script async src="' + esc(src) + '"><\/script>';
+    }).join('');
+    frame.srcdoc = '<!doctype html><html><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<base target="_blank">' +
+      '<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}' +
+      /* native banner'lar tam genişlik ister; sabit boyutlu banner'lar ortalanır */
+      'body{text-align:center}body>*{margin-left:auto;margin-right:auto}</style>' +
+      '</head><body>' + (a.code || '') + scripts + '</body></html>';
 
-  slots.forEach(function (slot) {
+    function fit() {
+      try {
+        var doc = frame.contentDocument;
+        if (!doc || !doc.body) return;
+        var h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+        frame.style.height = h + 'px';
+        var item = frame.parentNode;
+        if (item) item.classList.toggle('is-empty', h < 2);
+        updateSlotState(item && item.closest('.ad-slot'));
+      } catch (e) { /* farklı kökene gittiyse son yükseklik kalır */ }
+    }
+    frame.addEventListener('load', function () {
+      fit();
+      try {
+        var doc = frame.contentDocument;
+        if ('ResizeObserver' in window) new ResizeObserver(fit).observe(doc.body);
+        new MutationObserver(fit).observe(doc.body, { childList: true, subtree: true, attributes: true });
+      } catch (e) { /* yoksay */ }
+      /* geç yüklenen reklamlar için birkaç kontrol daha */
+      [500, 1500, 4000].forEach(function (ms) { setTimeout(fit, ms); });
+    });
+    return frame;
+  }
+
+  /** Hiçbir reklam içerik üretmediyse "Advertisement" yazısı tek başına görünmez */
+  function updateSlotState(slot) {
+    if (!slot) return;
+    var items = qsa('.ad-slot__item', slot);
+    var filled = items.some(function (it) { return !it.classList.contains('is-empty'); });
+    slot.classList.toggle('is-filled', filled);
+  }
+
+  function mountAdSlot(slot, ads) {
     var key = slot.getAttribute('data-ad');
-
     var list = Array.isArray(ads.slots)
       ? ads.slots.filter(function (a) {
-          return a &&
-            a.enabled !== false &&
-            a.slot === key &&
-            (a.code || (Array.isArray(a.scripts) && a.scripts.length));
+          return a && a.enabled !== false && a.slot === key &&
+            (String(a.code || '').trim() || (Array.isArray(a.scripts) && a.scripts.length));
         })
       : [];
 
-    if (!list.length) {
+    slot.setAttribute('data-ad-mounted', '1');
+    if (!ads.enabled || !list.length) {
       slot.hidden = true;
+      slot.innerHTML = '';
       return;
     }
 
     slot.hidden = false;
-    var html = '';
-
+    slot.innerHTML = '<span class="ad-slot__label">' + esc(T('ads.label')) + '</span>';
     list.forEach(function (a) {
-      html += '<div class="ad-slot__item" data-ad-id="' +
-        esc(a.id || key) + '">' + (a.code || '') + '</div>';
+      var item = document.createElement('div');
+      item.className = 'ad-slot__item is-empty';
+      item.setAttribute('data-ad-id', a.id || key);
+      slot.appendChild(item);
+      item.appendChild(adFrame(a, key));
+    });
+  }
 
-      (a.scripts || []).forEach(function (src, i) {
-        html += '<script data-ad-src="' + esc(src) +
-          '" data-ad-id="' + esc((a.id || key) + '-' + i) +
-          '"></script>';
+  function mountAds(scope, ads) {
+    ads = ads || adsConfig();
+    var root = scope || document;
+    var slots = qsa('[data-ad]', root);
+    if (root.nodeType === 1 && root.hasAttribute('data-ad')) slots.unshift(root);
+    slots.forEach(function (slot) { mountAdSlot(slot, ads); });
+  }
+
+  /* Sonradan çizilen slotlar (ör. yazı sayfasındaki "inline", dil değişiminde
+     yeniden çizilen içerik) otomatik doldurulur — eskiden yalnızca açılıştaki
+     slotlar dolduruluyordu, yazı içi reklam hiç görünmüyordu. */
+  var adObserver = null;
+  function watchAdSlots() {
+    if (adObserver || !('MutationObserver' in window)) return;
+    adObserver = new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        Array.prototype.forEach.call(r.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          var found = (n.matches && n.matches('[data-ad]') ? [n] : []).concat(qsa('[data-ad]', n));
+          found.forEach(function (slot) {
+            if (!slot.hasAttribute('data-ad-mounted')) mountAdSlot(slot, adsConfig());
+          });
+        });
       });
     });
+    adObserver.observe(document.body, { childList: true, subtree: true });
+  }
 
-    slot.innerHTML =
-      '<span class="ad-slot__label">' + esc(T('ads.label')) +
-      '</span>' + html;
-
-    qsa('script[data-ad-src]', slot).forEach(function (old) {
-      var s = document.createElement('script');
-      s.src = old.getAttribute('data-ad-src');
-      s.async = true;
-      s.setAttribute('data-ad-id', old.getAttribute('data-ad-id'));
-      old.parentNode.replaceChild(s, old);
-    });
-  });
-}
- 
-   /** config.runtime (data/runtime.js) → özel CSS, özel JS, reklamlar */
+  /** config.runtime (data/runtime.js) → özel CSS, özel JS, head HTML, reklamlar */
   function mountRuntime() {
     var rt = window.PREPORTAL_RUNTIME || CFG.runtime || {};
-    if (rt.customCss) injectStyle('custom', rt.customCss);
-    if (rt.headHtml) {
-      var holder = document.getElementById('pp-head-html');
-      if (!holder) {
-        holder = document.createElement('div');
-        holder.id = 'pp-head-html';
-        holder.style.display = 'none';
-        document.head.appendChild(holder);
-      }
-      holder.innerHTML = rt.headHtml;
+    if (rt.customCss) injectStyle('custom', unwrapTag(rt.customCss, 'style'));
+
+    /* head HTML: <meta>, <link>, <script> doğrudan <head>'e eklenir ve
+       script'ler çalışır (eskiden gizli bir <div> içine innerHTML ile
+       konuyordu: script'ler hiç çalışmıyordu). Bir kez eklenir. */
+    if (rt.headHtml && !document.head.hasAttribute('data-pp-head-html')) {
+      document.head.setAttribute('data-pp-head-html', '1');
+      appendHtml(document.head, rt.headHtml);
     }
+
     mountAds(null, rt.ads);
-    var js = rt.customJs;
-    if (js) listenOnce('load', function () { setTimeout(function () { injectScript('custom', js); }, 0); });
+    watchAdSlots();
+
+    /* custom JS: düz JavaScript ya da <script> etiketli HTML olabilir */
+    var js = String(rt.customJs || '').trim();
+    if (js && !window.__ppCustomJsRan) {
+      window.__ppCustomJsRan = true;
+      if (/^<script\b[^>]*>[\s\S]*<\/script>$/i.test(js) && js.match(/<script\b/gi).length === 1 && !/<script\b[^>]*\bsrc=/i.test(js)) {
+        injectScript('custom', unwrapTag(js, 'script'));
+      } else if (/^</.test(js)) {
+        appendHtml(document.body, js);
+      } else {
+        injectScript('custom', js);
+      }
+    }
   }
 
   function listenOnce(evt, fn) {

@@ -123,6 +123,7 @@
       '</article>',
 
       '<aside class="sidebar">',
+      '<div class="ad-slot ad-slot--sidebar" data-ad="sidebar" hidden></div>',
       '<div class="panel"><h4>' + P.esc(T('post.author')) + '</h4>',
       '<a class="author-hero" href="user.html?u=' + encodeURIComponent(author.slug) + '" style="gap:12px">',
       avatar(author),
