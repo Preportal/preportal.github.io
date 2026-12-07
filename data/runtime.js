@@ -40,6 +40,30 @@ window.PREPORTAL_RUNTIME = {
         "enabled": true,
         "code": "<script>atOptions={key:\"dc4ecb854080886d24921a596e668979\",format:\"iframe\",height:60,width:468,params:{}}</script><script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/dc4ecb854080886d24921a596e668979\"></script>",
         "scripts": []
+      },
+      {
+        "id": "header-mxdpp3al",
+        "slot": "header",
+        "name": "socialbar1",
+        "enabled": true,
+        "code": "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "header-mxdpq0iv",
+        "slot": "header",
+        "name": "popunder1",
+        "enabled": true,
+        "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "inline-mxdpqltz",
+        "slot": "inline",
+        "name": "popunder2",
+        "enabled": true,
+        "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
+        "scripts": []
       }
     ]
   }
