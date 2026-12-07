@@ -42,22 +42,6 @@ window.PREPORTAL_RUNTIME = {
         "scripts": []
       },
       {
-        "id": "header-mxdpq0iv",
-        "slot": "header",
-        "name": "popunder1",
-        "enabled": true,
-        "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
-        "scripts": []
-      },
-      {
-        "id": "inline-mxdpqltz",
-        "slot": "inline",
-        "name": "popunder2",
-        "enabled": true,
-        "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
-        "scripts": []
-      },
-      {
         "id": "footer-mxdpuo0k",
         "slot": "footer",
         "name": "socialbar1",
@@ -70,10 +54,8 @@ window.PREPORTAL_RUNTIME = {
         "slot": "inline",
         "name": "smartlink1",
         "enabled": true,
-        "code": "",
-        "scripts": [
-          "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84"
-        ]
+        "code": "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84",
+        "scripts": []
       }
     ]
   }
