@@ -42,19 +42,87 @@ window.PREPORTAL_RUNTIME = {
         "scripts": []
       },
       {
-        "id": "footer-mxdpuo0k",
+        "id": "footer-mxdq8for",
+        "slot": "footer",
+        "name": "popunder1",
+        "enabled": true,
+        "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdq91w1",
+        "slot": "footer",
+        "name": "nativebanner1",
+        "enabled": true,
+        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script>\n<div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdqaiwx",
+        "slot": "footer",
+        "name": "smartlink1",
+        "enabled": true,
+        "code": "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84",
+        "scripts": [
+          "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84"
+        ]
+      },
+      {
+        "id": "footer-mxdqapdo",
         "slot": "footer",
         "name": "socialbar1",
         "enabled": true,
         "code": "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba\"></script>",
+        "scripts": [
+          "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba\"></script>"
+        ]
+      },
+      {
+        "id": "footer-mxdqb08i",
+        "slot": "footer",
+        "name": "banner468x60",
+        "enabled": true,
+        "code": "<script>\n  atOptions = {\n    'key' : 'dc4ecb854080886d24921a596e668979',\n    'format' : 'iframe',\n    'height' : 60,\n    'width' : 468,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/dc4ecb854080886d24921a596e668979\"></script>",
         "scripts": []
       },
       {
-        "id": "inline-mxdpvfhj",
-        "slot": "inline",
-        "name": "smartlink1",
+        "id": "footer-mxdqcdy1",
+        "slot": "footer",
+        "name": "banner300x250",
         "enabled": true,
-        "code": "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84",
+        "code": "<script>\n  atOptions = {\n    'key' : '15221ef20f3629e3c4b54c19831dea5b',\n    'format' : 'iframe',\n    'height' : 250,\n    'width' : 300,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/15221ef20f3629e3c4b54c19831dea5b\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdqcxpg",
+        "slot": "footer",
+        "name": "banner160x300",
+        "enabled": true,
+        "code": "<script>\n  atOptions = {\n    'key' : 'eac2cc89bbae1e58635a6db21f194739',\n    'format' : 'iframe',\n    'height' : 300,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/eac2cc89bbae1e58635a6db21f194739\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdqdmrq",
+        "slot": "footer",
+        "name": "banner160x600",
+        "enabled": true,
+        "code": "<script>\n  atOptions = {\n    'key' : '14d8d656586276666cef8fe20a92cc8e',\n    'format' : 'iframe',\n    'height' : 600,\n    'width' : 160,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/14d8d656586276666cef8fe20a92cc8e\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdqdz5b",
+        "slot": "footer",
+        "name": "banner320x50",
+        "enabled": true,
+        "code": "<script>\n  atOptions = {\n    'key' : '86664d5fab289d1072f6bece59a5b6b8',\n    'format' : 'iframe',\n    'height' : 50,\n    'width' : 320,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/86664d5fab289d1072f6bece59a5b6b8\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "footer-mxdqeau2",
+        "slot": "footer",
+        "name": "banner728x90",
+        "enabled": true,
+        "code": "<script>\n  atOptions = {\n    'key' : '1aeae366a25dbfe1426cf1ba8ae1ddae',\n    'format' : 'iframe',\n    'height' : 90,\n    'width' : 728,\n    'params' : {}\n  };\n</script>\n<script data-cfasync=\"false\" src=\"https://bellnewyork.org/22/1aeae366a25dbfe1426cf1ba8ae1ddae\"></script>",
         "scripts": []
       }
     ]
