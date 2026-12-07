@@ -405,6 +405,8 @@
     "delete": "Sil",
     "confirmDelete": "Bu yazı silinsin mi? Repodaki dosyayı da senin kaldırman gerekir.",
     "restore": "Geri al",
+    "seoTitle": "Google / SEO",
+    "seoHelp": "sitemap.xml ve robots.txt dosyalarını reponun ana klasörüne yükleyin. Yazı ekledikten/düzenledikten sonra güncel sitemap.xml'i indirip yükleyin; Google Search Console → Site haritaları bölümünden gönderin.",
     "trashTitle": "Çöp kutusu",
     "trashHelp": "Silinen yazılar bu tarayıcıda burada tutulur.",
     "trashEmpty": "Çöp kutusu boş",

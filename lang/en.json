@@ -405,6 +405,8 @@
     "delete": "Delete",
     "confirmDelete": "Delete this? The file in the repo must be removed by you too.",
     "restore": "Restore",
+    "seoTitle": "Google / SEO",
+    "seoHelp": "Upload sitemap.xml and robots.txt to the repository root. Download a fresh sitemap.xml after adding or editing posts, then submit it in Google Search Console → Sitemaps.",
     "trashTitle": "Trash",
     "trashHelp": "Deleted posts are kept here until you clear this browser.",
     "trashEmpty": "Trash is empty",

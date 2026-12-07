@@ -249,7 +249,92 @@
     return out;
   }
 
+  function xmlEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function isoDay(d) {
+    var t = new Date(d);
+    return isNaN(t) ? '' : t.toISOString().slice(0, 10);
+  }
+
+  /**
+   * sitemap.xml — Google'a sitedeki tüm sayfaların listesi.
+   * Google site haritasında JavaScript çalıştırmaz: bu yüzden düz dosya
+   * olarak repoya konur. extraPosts: henüz yayınlanmamış (yeni) yazılar.
+   * Motor da bu dosyayı GitHub API'ye ulaşamadığında yedek liste olarak okur.
+   */
+  function buildSitemapFile(extraPosts) {
+    var site = String(P.CFG.siteUrl || location.origin + '/');
+    if (site.charAt(site.length - 1) !== '/') site += '/';
+
+    var bySlug = Object.create(null);
+    P.allPosts().concat(extraPosts || []).forEach(function (p) {
+      if (p && p.slug && p.status !== 'draft') bySlug[p.slug] = p;
+    });
+    var posts = Object.keys(bySlug).map(function (k) { return bySlug[k]; })
+      .sort(function (a, b) { return new Date(b.updated || b.date) - new Date(a.updated || a.date); });
+    var newest = posts.length ? (posts[0].updated || posts[0].date) : new Date().toISOString();
+
+    var urls = [
+      { loc: site, lastmod: newest, freq: 'daily', pri: '1.0' },
+      { loc: site + 'blog.html', lastmod: newest, freq: 'daily', pri: '0.8' },
+      { loc: site + 'catalog.html?cat=all', lastmod: newest, freq: 'daily', pri: '0.7' }
+    ];
+    P.categoriesWithCount().forEach(function (c) {
+      var inCat = posts.filter(function (p) { return p.category === c.slug; });
+      urls.push({
+        loc: site + 'catalog.html?cat=' + encodeURIComponent(c.slug),
+        lastmod: inCat.length ? (inCat[0].updated || inCat[0].date) : '',
+        freq: 'weekly', pri: '0.6'
+      });
+    });
+    posts.forEach(function (p) {
+      urls.push({
+        loc: site + 'post.html?slug=' + encodeURIComponent(p.slug),
+        lastmod: p.updated || p.date, freq: 'weekly', pri: '0.9',
+        image: p.cover ? new URL(p.cover, site).href : ''
+      });
+    });
+    urls.push({ loc: site + 'about.html', freq: 'yearly', pri: '0.3' });
+    urls.push({ loc: site + 'privacy.html', freq: 'yearly', pri: '0.2' });
+
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<!-- ' + (P.CFG.siteName || 'PrePortal') + ' · admin panelinden üretildi (' + new Date().toISOString().slice(0, 10) + ') -->',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'
+    ].concat(urls.map(function (u) {
+      var day = isoDay(u.lastmod);
+      return '  <url>\n' +
+        '    <loc>' + xmlEsc(u.loc) + '</loc>\n' +
+        (day ? '    <lastmod>' + day + '</lastmod>\n' : '') +
+        '    <changefreq>' + u.freq + '</changefreq>\n' +
+        '    <priority>' + u.pri + '</priority>\n' +
+        (u.image ? '    <image:image><image:loc>' + xmlEsc(u.image) + '</image:loc></image:image>\n' : '') +
+        '  </url>';
+    })).concat(['</urlset>', '']).join('\n');
+  }
+
+  /** robots.txt — her şey taranabilir (JS dosyaları dahil: Google sayfayı
+   *  onlarla çizer), site haritasının yeri bildirilir. Yönetim sayfaları
+   *  burada engellenmez; kendi <meta name="robots" content="noindex">
+   *  etiketleri vardır — engellenselerdi Google o etiketi göremezdi. */
+  function buildRobotsFile() {
+    var site = String(P.CFG.siteUrl || location.origin + '/');
+    if (site.charAt(site.length - 1) !== '/') site += '/';
+    return [
+      'User-agent: *',
+      'Allow: /',
+      '',
+      'Sitemap: ' + site + 'sitemap.xml',
+      ''
+    ].join('\n');
+  }
+
   P.publish = {
+    buildSitemapFile: buildSitemapFile,
+    buildRobotsFile: buildRobotsFile,
     q: q,
     buildPostFile: buildPostFile,
     buildCategoryFile: buildCategoryFile,

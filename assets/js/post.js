@@ -198,6 +198,8 @@
   function renderMissing(title, text) {
     var host = P.qs('#postRoot');
     document.title = title + ' — ' + (P.CFG.siteName || 'PrePortal');
+    /* olmayan yazı adresi Google'da boş sayfa olarak dizine girmesin */
+    if (P.setNoindex) P.setNoindex();
     host.innerHTML = '<div style="padding:40px 0">' + P.emptyState(title, text,
       '<a class="btn btn--primary" href="blog.html">' + P.esc(T('post.backToArchive')) + '</a>') + '</div>';
     P.reveal();

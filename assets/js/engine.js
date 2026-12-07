@@ -172,7 +172,22 @@
           return list;
         });
       });
-    }, Promise.resolve([]));
+    }, Promise.resolve([])).then(function (list) {
+      return list.length ? list : fromSitemap();
+    });
+  }
+
+  /* sitemap.xml (admin panelinin ürettiği site haritası) da yedek yazı
+     listesidir: GitHub API sınırına takılınca yazılar yine bulunur. */
+  function fromSitemap() {
+    return fetchText(abs('sitemap.xml')).then(function (text) {
+      var list = [];
+      var re = /post\.html\?slug=([\w.-]+)/g, m;
+      while ((m = re.exec(text || ''))) list.push(m[1]);
+      list = dedupe(list);
+      state.sources.push({ name: 'sitemap.xml', ok: !!list.length, count: list.length, detail: text ? 'parsed' : 'missing' });
+      return list;
+    });
   }
 
   /* ------------------------------------------------------------------ */

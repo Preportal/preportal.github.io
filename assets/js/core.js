@@ -178,10 +178,20 @@
     if (Store._ready) return Store;
     Store._ready = true;
 
+    /* Adreste ?slug= varsa (yazı sayfası) o yazı DOĞRUDAN yüklenir.
+       Keşif GitHub API'ye bağlı: API sınırına takılırsa (saatte 60 istek,
+       Google'ın tarayıcısı buna kolayca takılır) yazı "bulunamadı"
+       görünüyordu. Dosya adı doğrulanır: yalnızca p/<slug>.js yüklenir. */
+    var direct = String(param('slug') || param('p') || '');
+    var directJob = /^[\w.-]{1,120}$/.test(direct) && direct.charAt(0) !== '.'
+      ? loadScript((CFG.postsDir || 'p') + '/' + direct + '.js')
+      : Promise.resolve();
+
     /* kategoriler ve yazarlar önce gelir: yazılar onları adıyla gösterir */
     await Promise.all([
       loadList('categories', CFG.categoryDir || 'category'),
-      loadList('users', CFG.usersDir || 'users')
+      loadList('users', CFG.usersDir || 'users'),
+      directJob
     ]);
 
     /* yazılar: içerik motoru hazırsa listeyi o verir (keşif + önbellek) */
@@ -572,6 +582,77 @@
     if (keys.length) meta.setAttribute('content', keys.slice(0, 120).join(', '));
     else meta.parentNode && meta.parentNode.removeChild(meta);
     injectSchema(post, keys);
+    if (post) applyPostMeta(post);
+  }
+
+  /* ---------- SEO: canonical + paylaşım etiketleri ---------- */
+  function setHeadTag(selector, create, attr, value) {
+    var el = document.head.querySelector(selector);
+    if (value == null || value === '') {
+      if (el) el.parentNode.removeChild(el);
+      return null;
+    }
+    if (!el) {
+      el = document.createElement(create.tag);
+      Object.keys(create.attrs).forEach(function (k) { el.setAttribute(k, create.attrs[k]); });
+      document.head.appendChild(el);
+    }
+    el.setAttribute(attr, value);
+    return el;
+  }
+
+  function setMetaName(name, value) {
+    return setHeadTag('meta[name="' + name + '"]', { tag: 'meta', attrs: { name: name } }, 'content', value);
+  }
+
+  function setMetaProp(prop, value) {
+    return setHeadTag('meta[property="' + prop + '"]', { tag: 'meta', attrs: { property: prop } }, 'content', value);
+  }
+
+  /** Sayfanın tek "asıl adresi": Google aynı içeriği farklı adreslerde
+   *  (?slug=x&utm=..., index.html ile /) ayrı sayfa saymasın. */
+  function setCanonical(url) {
+    setHeadTag('link[rel="canonical"]', { tag: 'link', attrs: { rel: 'canonical' } }, 'href', url);
+    setMetaProp('og:url', url);
+  }
+
+  /** Varsayılan canonical: sayfa adı + yalnızca içeriği belirleyen parametreler */
+  function defaultCanonical() {
+    var file = location.pathname.split('/').pop() || '';
+    if (file === 'index.html') file = '';
+    var keep = ['slug', 'cat', 'u', 'tag'];
+    var q = new URLSearchParams(location.search);
+    var out = new URLSearchParams();
+    keep.forEach(function (k) { if (q.get(k)) out.set(k, q.get(k)); });
+    var qs = out.toString();
+    return base() + file + (qs ? '?' + qs : '');
+  }
+
+  /** Yazı sayfası: başlık, açıklama, görsel ve canonical tek yerden */
+  function applyPostMeta(post) {
+    var site = base();
+    var url = site + 'post.html?slug=' + encodeURIComponent(post.slug);
+    var desc = truncate(String(post.excerpt || stripTags(post.content || '')).replace(/\s+/g, ' ').trim(), 155);
+    var img = new URL(post.cover || CFG.logo || 'assets/img/logo-256.png', site).href;
+    setCanonical(url);
+    setMetaName('description', desc);
+    setMetaName('robots', post.status === 'draft' ? 'noindex' : 'index, follow, max-image-preview:large');
+    setMetaProp('og:type', 'article');
+    setMetaProp('og:title', post.title);
+    setMetaProp('og:description', desc);
+    setMetaProp('og:image', img);
+    setMetaProp('article:published_time', post.date);
+    setMetaProp('article:modified_time', post.updated || post.date);
+    setMetaName('twitter:card', post.cover ? 'summary_large_image' : 'summary');
+    setMetaName('twitter:title', post.title);
+    setMetaName('twitter:description', desc);
+    setMetaName('twitter:image', img);
+  }
+
+  /** Bulunamayan yazı vb.: Google bu adresi dizine eklemesin */
+  function setNoindex() {
+    setMetaName('robots', 'noindex');
+    setHeadTag('link[rel="canonical"]', { tag: 'link', attrs: { rel: 'canonical' } }, 'href', null);
   }
 
   /* Article + Breadcrumb JSON-LD (ana sayfa/arşiv için: Website) */
@@ -2053,6 +2134,8 @@
     mountChrome();
     mountSearch();
     mountRuntime();
+    /* her sayfada asıl adres; yazı sayfası kendi canonical'ını sonra yazar */
+    setCanonical(defaultCanonical());
 
     /* Dil her değiştiğinde iskelet (menü, arama, altbilgi) anında yenilenir.
      * Sayfa içerikleri kendi 'preportal:lang' dinleyicileriyle çizilir. */
@@ -2093,6 +2176,8 @@
     prefixes: prefixes,
     postKeywords: postKeywords,
     applySeoKeywords: applySeoKeywords,
+    setCanonical: setCanonical,
+    setNoindex: setNoindex,
     injectSchema: injectSchema,
     ancestorsOf: ancestorsOf,
     mountRuntime: mountRuntime,

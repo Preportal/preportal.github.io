@@ -405,6 +405,8 @@
     "delete": "Удалить",
     "confirmDelete": "Удалить статью? Файл в репозитории нужно удалить вручную.",
     "restore": "Вернуть",
+    "seoTitle": "Google / SEO",
+    "seoHelp": "Загрузите sitemap.xml и robots.txt в корень репозитория. После добавления или изменения записей скачайте новый sitemap.xml и отправьте его в Google Search Console → Файлы Sitemap.",
     "trashTitle": "Корзина",
     "trashHelp": "Удалённые статьи хранятся в этом браузере.",
     "trashEmpty": "Корзина пуста",

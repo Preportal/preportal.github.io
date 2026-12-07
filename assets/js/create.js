@@ -694,6 +694,8 @@
       name: d.posts + '/index.js',
       code: 'window.PREPORTAL_POSTS = ' + JSON.stringify(postIds, null, 2) + ';\n'
     });
+    /* Google için güncel site haritası (bu yazı dahil) — repo köküne konur */
+    extra.push({ name: 'sitemap.xml', code: P.publish.buildSitemapFile([post]) });
     state.extra = extra;
 
     renderExtraFiles();

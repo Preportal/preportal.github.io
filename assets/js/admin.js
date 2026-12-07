@@ -287,6 +287,14 @@
       '<div id="apTable"></div>',
       '</div>',
 
+      /* Google: site haritası ve robots.txt (repo köküne yüklenir) */
+      '<div class="panel"><div class="panel-head"><h4>' + P.esc(T('admin.seoTitle')) + '</h4></div>' +
+      '<p class="muted" style="font-size:.82rem;margin:0 0 10px">' + P.esc(T('admin.seoHelp')) + '</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button class="btn btn--primary btn--sm" type="button" id="apSitemap">' + P.icon('download', 15) + '<span>sitemap.xml</span></button>' +
+      '<button class="btn btn--ghost btn--sm" type="button" id="apRobots">' + P.icon('download', 15) + '<span>robots.txt</span></button>' +
+      '</div></div>',
+
       '<div class="panel"><div class="panel-head"><h4>' + P.esc(T('admin.trashTitle')) + '</h4>' +
       '<button class="btn btn--ghost btn--sm" type="button" id="apRestoreAll">' + P.esc(T('admin.reset')) + '</button></div>' +
       '<p class="muted" style="font-size:.82rem;margin:0 0 10px">' + P.esc(T('admin.trashHelp')) + '</p>' +
@@ -313,6 +321,14 @@
     P.qs('#apCat').addEventListener('change', function (e) { postFilter.cat = e.target.value; paint(); });
     P.qs('#apAuthor').addEventListener('change', function (e) { postFilter.author = e.target.value; paint(); });
     P.qs('#apSort').addEventListener('change', function (e) { postFilter.sort = e.target.value; paint(); });
+    P.qs('#apSitemap').addEventListener('click', function () {
+      P.download('sitemap.xml', P.publish.buildSitemapFile(), 'application/xml');
+      P.toast(T('admin.downloaded', { file: 'sitemap.xml' }), 'success');
+    });
+    P.qs('#apRobots').addEventListener('click', function () {
+      P.download('robots.txt', P.publish.buildRobotsFile(), 'text/plain');
+      P.toast(T('admin.downloaded', { file: 'robots.txt' }), 'success');
+    });
 
     var trash = read(LS.trash, []);
     var th = P.qs('#apTrash');
