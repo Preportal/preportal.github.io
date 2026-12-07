@@ -42,14 +42,6 @@ window.PREPORTAL_RUNTIME = {
         "scripts": []
       },
       {
-        "id": "header-mxdpp3al",
-        "slot": "header",
-        "name": "socialbar1",
-        "enabled": true,
-        "code": "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba\"></script>",
-        "scripts": []
-      },
-      {
         "id": "header-mxdpq0iv",
         "slot": "header",
         "name": "popunder1",
@@ -64,6 +56,24 @@ window.PREPORTAL_RUNTIME = {
         "enabled": true,
         "code": "<script data-cfasync=\"false\" src=\"https://accountut.com/1/f08ffd3e62f63618c0dbfba95e99112e\"></script>",
         "scripts": []
+      },
+      {
+        "id": "footer-mxdpuo0k",
+        "slot": "footer",
+        "name": "socialbar1",
+        "enabled": true,
+        "code": "<script data-cfasync=\"false\" src=\"https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba\"></script>",
+        "scripts": []
+      },
+      {
+        "id": "inline-mxdpvfhj",
+        "slot": "inline",
+        "name": "smartlink1",
+        "enabled": true,
+        "code": "",
+        "scripts": [
+          "https://ardance.org/4/41105ad414cf214aac94dc08b0a1fa84"
+        ]
       }
     ]
   }
