@@ -5,7 +5,7 @@
 window.PREPORTAL_RUNTIME = {
   customCss: '',
   customJs: '',
-  headHtml: '',
+  headHtml: '<script data-cfasync="false" src="https://bellnewyork.org/14/bfe30fdf482f2133ee2a919437434eba"></script>',
   ads: {
     enabled: true,
     slots: [
