@@ -50,14 +50,6 @@ window.PREPORTAL_RUNTIME = {
         "scripts": []
       },
       {
-        "id": "footer-mxdq91w1",
-        "slot": "footer",
-        "name": "nativebanner1",
-        "enabled": true,
-        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script>\n<div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
-        "scripts": []
-      },
-      {
         "id": "footer-mxdqaiwx",
         "slot": "footer",
         "name": "smartlink1",
