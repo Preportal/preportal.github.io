@@ -14,7 +14,7 @@ window.PREPORTAL_RUNTIME = {
         "slot": "header",
         "name": "Header1",
         "enabled": true,
-        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script><div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
+        "code": "<script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://bellnewyork.org/21/889496d05f697f46ed00300bd3debbd7\"></script>\n<div id=\"container-889496d05f697f46ed00300bd3debbd7\"></div>",
         "scripts": []
       },
       {
